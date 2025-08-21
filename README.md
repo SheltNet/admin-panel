@@ -1,0 +1,76 @@
+# VPN Admin (Compose Multiplatform • WASM • JVM)
+
+Minimal admin panel skeleton using **Compose UI** on **WASM** and **JVM**.
+
+## Features (MVP)
+
+- Navigation rail (Dashboard, Users, Nodes, Invites, Settings)
+- Compose Material3 layout
+- Ktor (wasm) client stub + JSON serialization
+- LocalStorage-based bearer token (Settings)
+- Build/run via Gradle
+
+## Prerequisites
+
+- JDK 21+
+- Gradle 8.7+ (or use `./gradlew` if you add wrapper)
+- NodeJS (recommended) for faster dev server
+
+### Desktop
+
+Run the desktop application:
+
+```bash
+./gradlew :composeApp:run
+```
+
+Run the desktop application with hot reload
+
+```bash
+./gradlew :composeApp:jvmRunHot
+```
+
+Run desktop UI tests:
+
+```bash
+./gradlew :composeApp:jvmTest
+```
+
+### WASM
+
+Run dev wasm
+
+```bash
+./gradlew composeApp:wasmJsBrowserDevelopmentRun
+```
+
+Run tests
+
+```bash
+./gradlew :composeApp:wasmJsBrowserTest
+```
+
+It will start a dev server and open the app.  
+For production build:
+
+```bash
+./gradlew wasmJsBrowserDistribution
+# output: build/dist/wasmJs/productionExecutable
+```
+
+## Configure
+
+Open **Settings** screen and set:
+
+- API Base URL (e.g. `https://api.example.com`)
+- Admin Bearer Token
+
+These are stored in LocalStorage keys:
+
+- `vpn.admin.apiBase`
+- `vpn.admin.token`
+
+## Notes
+
+- Make sure your backend enables CORS for the panel's origin.
+- Replace placeholder endpoints with your real admin API.
