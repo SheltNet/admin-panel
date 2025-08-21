@@ -20,7 +20,7 @@ fun SettingsScreen() {
     val scope = rememberCoroutineScope()
 
     val settingsController: SettingsController = koinInject()
-    val settings by settingsController.settings
+    val settings = settingsController.settings
 
     var saved by rememberSaveable { mutableStateOf(false) }
 

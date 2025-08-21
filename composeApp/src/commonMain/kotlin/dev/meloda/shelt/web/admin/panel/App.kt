@@ -26,7 +26,7 @@ fun App() {
     }
 
     val settingsController: SettingsController = koinInject()
-    val settings by settingsController.settings
+    val settings = settingsController.settings
 
     LaunchedEffect(true) {
         settingsController.loadAppSettings()
