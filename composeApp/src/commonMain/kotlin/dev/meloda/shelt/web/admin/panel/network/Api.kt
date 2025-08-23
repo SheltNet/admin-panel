@@ -1,7 +1,6 @@
 package dev.meloda.shelt.web.admin.panel.network
 
 import dev.meloda.shelt.web.admin.panel.network.model.ApiResponse
-import dev.meloda.shelt.web.admin.panel.network.model.InviteResponse
 import dev.meloda.shelt.web.admin.panel.network.model.NodeDto
 import dev.meloda.shelt.web.admin.panel.network.model.UserDto
 import dev.meloda.shelt.web.admin.panel.settings.SettingsController
@@ -35,7 +34,7 @@ class Api(
         }
     }
 
-    suspend fun createInvite(): ApiResponse<InviteResponse> = client.post("/api/v1/invites").body()
+    suspend fun createInvite(): ApiResponse<String> = client.post("/api/v1/invites").body()
     suspend fun listNodes(): ApiResponse<List<NodeDto>> {
         return client.get("/api/v1/nodes").body()
     }

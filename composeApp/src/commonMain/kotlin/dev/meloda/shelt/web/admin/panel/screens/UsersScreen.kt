@@ -5,10 +5,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.meloda.shelt.web.admin.panel.network.model.UserDto
 import dev.meloda.shelt.web.admin.panel.network.Api
+import dev.meloda.shelt.web.admin.panel.network.model.UserDto
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -16,9 +17,9 @@ import org.koin.compose.koinInject
 fun UsersScreen() {
     val api: Api = koinInject()
     val scope = rememberCoroutineScope()
-    var isLoading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var users by remember { mutableStateOf<List<UserDto>>(emptyList()) }
+    var isLoading by rememberSaveable { mutableStateOf(false) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var users by rememberSaveable { mutableStateOf<List<UserDto>>(emptyList()) }
 
     LaunchedEffect(Unit) {
         isLoading = true

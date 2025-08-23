@@ -5,38 +5,83 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import dev.meloda.shelt.web.admin.panel.network.Api
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
+import shelt_admin_panel.composeapp.generated.resources.Res
+import shelt_admin_panel.composeapp.generated.resources.close_small_24px
 
 @Composable
 fun InvitesScreen() {
-    val api: Api = koinInject()
     val scope = rememberCoroutineScope()
-    var created by remember { mutableStateOf<String?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Invites", style = MaterialTheme.typography.headlineSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                scope.launch {
-                    error = null
-                    try {
-                        val res = api.createInvite().getOrThrow()
-                        created = res.token
-                    } catch (e: Throwable) {
-                        error = e.message ?: "Failed to create invite"
-                    }
-                }
-            }) { Text("Create invite") }
+
+    val api: Api = koinInject()
+    var created by rememberSaveable { mutableStateOf<String?>(null) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var isLoading by rememberSaveable { mutableStateOf(false) }
+
+    val loadLambda: suspend () -> Unit by rememberUpdatedState {
+        isLoading = true
+        error = try {
+            val res = api.createInvite().getOrThrow()
+            created = res
+            null
+        } catch (e: Throwable) {
+            e.printStackTrace()
+            e.message ?: "Failed to create invite"
+        } finally {
+            isLoading = false
         }
-        created?.let { SelectionContainer { Text("Token: $it") } }
-        error?.let { Text("Error: $it", color = MaterialTheme.colorScheme.error) }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "Invites",
+            style = MaterialTheme.typography.headlineSmall
+        )
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!isLoading && created == null) {
+                Button(
+                    onClick = { scope.launch { loadLambda.invoke() } }
+                ) {
+                    Text(text = "Create invite")
+                }
+            }
+            if (isLoading) {
+                CircularProgressIndicator()
+            }
+        }
+
+        if (created != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SelectionContainer { Text(text = "Invite link: $created") }
+                IconButton(
+                    onClick = { created = null }
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.close_small_24px),
+                        contentDescription = null
+                    )
+                }
+            }
+        }
+
+        if (error != null) {
+            Text(
+                text = "Error: $error",
+                color = MaterialTheme.colorScheme.error
+            )
+        }
     }
 }

@@ -22,12 +22,12 @@ fun main() = application {
     appDir = AppDirsFactory.getInstance()
         .getUserDataDir("shelt-admin-panel", "1.0.0", "dev.meloda")
 
-    println("appDir: $appDir")
-
-    File(appDir).mkdirs()
+    LaunchedEffect(appDir) {
+        println("appDir: $appDir")
+        File(appDir).mkdirs()
+    }
 
     val density = LocalDensity.current
-
     val windowState = rememberWindowState(width = 1000.dp, height = 600.dp)
 
     LaunchedEffect(windowState.size) {
