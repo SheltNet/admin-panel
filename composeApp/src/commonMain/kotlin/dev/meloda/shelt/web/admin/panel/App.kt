@@ -1,6 +1,8 @@
 package dev.meloda.shelt.web.admin.panel
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,16 +35,21 @@ fun App() {
     }
 
     AppTheme(themeMode = settings.themeMode) {
-        var route by rememberSaveable { mutableStateOf<Route>(Route.Dashboard) }
+        var route by rememberSaveable { mutableStateOf(Route.DASHBOARD) }
 
         Scaffold(
-            topBar = { TopAppBar(title = { Text("Shelt Admin Panel") }) },
-            content = { inner ->
-                Row(Modifier.fillMaxSize().padding(inner)) {
-                    NavigationRail {
+            topBar = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    TopAppBar(title = { Text("Shelt Admin Panel") })
+                    HorizontalDivider()
+                }
+            },
+            content = { innerPadding ->
+                Row(Modifier.fillMaxSize().padding(innerPadding)) {
+                    NavigationRail(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         NavigationRailItem(
-                            selected = route is Route.Dashboard,
-                            onClick = { route = Route.Dashboard },
+                            selected = route == Route.DASHBOARD,
+                            onClick = { route = Route.DASHBOARD },
                             label = { Text("Dashboard") },
                             icon = {
                                 Icon(
@@ -52,8 +59,8 @@ fun App() {
                             }
                         )
                         NavigationRailItem(
-                            selected = route is Route.Users,
-                            onClick = { route = Route.Users },
+                            selected = route == Route.USERS,
+                            onClick = { route = Route.USERS },
                             label = { Text("Users") },
                             icon = {
                                 Icon(
@@ -63,8 +70,8 @@ fun App() {
                             }
                         )
                         NavigationRailItem(
-                            selected = route is Route.Nodes,
-                            onClick = { route = Route.Nodes },
+                            selected = route == Route.NODES,
+                            onClick = { route = Route.NODES },
                             label = { Text("Nodes") },
                             icon = {
                                 Icon(
@@ -74,8 +81,8 @@ fun App() {
                             }
                         )
                         NavigationRailItem(
-                            selected = route is Route.Invites,
-                            onClick = { route = Route.Invites },
+                            selected = route == Route.INVITES,
+                            onClick = { route = Route.INVITES },
                             label = { Text("Invites") },
                             icon = {
                                 Icon(
@@ -85,8 +92,8 @@ fun App() {
                             }
                         )
                         NavigationRailItem(
-                            selected = route is Route.Settings,
-                            onClick = { route = Route.Settings },
+                            selected = route == Route.SETTINGS,
+                            onClick = { route = Route.SETTINGS },
                             label = { Text("Settings") },
                             icon = {
                                 Icon(
@@ -96,14 +103,14 @@ fun App() {
                             }
                         )
                     }
-                    HorizontalDivider(modifier = Modifier.width(1.dp).fillMaxHeight())
+                    VerticalDivider(modifier = Modifier.width(1.dp).fillMaxHeight())
                     Box(Modifier.weight(1f).fillMaxHeight().padding(16.dp)) {
                         when (route) {
-                            Route.Dashboard -> DashboardScreen()
-                            Route.Users -> UsersScreen()
-                            Route.Nodes -> NodesScreen()
-                            Route.Invites -> InvitesScreen()
-                            Route.Settings -> SettingsScreen()
+                            Route.DASHBOARD -> DashboardScreen()
+                            Route.USERS -> UsersScreen()
+                            Route.NODES -> NodesScreen()
+                            Route.INVITES -> InvitesScreen()
+                            Route.SETTINGS -> SettingsScreen()
                         }
                     }
                 }

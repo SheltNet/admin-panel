@@ -1,9 +1,30 @@
 package dev.meloda.shelt.web.admin.panel.navigation
 
-sealed interface Route {
-    data object Dashboard : Route
-    data object Users : Route
-    data object Nodes : Route
-    data object Invites : Route
-    data object Settings : Route
+//
+//@Serializable
+//sealed interface Route {
+//
+//    @Serializable
+//    data object Dashboard : Route
+//
+//    @Serializable
+//    data object Users : Route
+//
+//    @Serializable
+//    data object Nodes : Route
+//
+//    @Serializable
+//    data object Invites : Route
+//
+//    @Serializable
+//    data object Settings : Route
+//}
+
+
+enum class Route {
+    DASHBOARD,
+    USERS,
+    NODES,
+    INVITES,
+    SETTINGS
 }

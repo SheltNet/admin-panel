@@ -11,6 +11,9 @@ import dev.meloda.overseerr.settings.model.ThemeMode
 internal val LocalThemeIsDark = compositionLocalOf { mutableStateOf(true) }
 
 @Composable
+internal expect fun SystemAppearance(isDark: Boolean)
+
+@Composable
 internal fun AppTheme(
     themeMode: ThemeMode = ThemeMode.System,
     content: @Composable () -> Unit,
@@ -26,6 +29,7 @@ internal fun AppTheme(
         LocalThemeIsDark provides isDarkState
     ) {
         val isDark by isDarkState
+        SystemAppearance(isDark)
         MaterialTheme(
             colorScheme = if (isDark) darkColorScheme() else lightColorScheme(),
             content = { Surface(content = content) }

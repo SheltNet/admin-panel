@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 data class UserDto(
     val id: String,
     val telegramId: Long? = null,
-    val state: Int,
-    val expiresAt: String? = null,
-    val totalGB: Long? = null,
+    val status: String,
+    val expiredAt: String? = null,
+    val totalTraffic: Long? = null,
 )

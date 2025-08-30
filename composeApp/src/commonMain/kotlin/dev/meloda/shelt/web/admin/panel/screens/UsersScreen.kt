@@ -21,7 +21,7 @@ fun UsersScreen() {
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var users by rememberSaveable { mutableStateOf<List<UserDto>>(emptyList()) }
 
-    LaunchedEffect(Unit) {
+    val loadLambda: suspend () -> Unit by rememberUpdatedState {
         isLoading = true
         error = try {
             users = api.listUsers().getOrThrow()
@@ -33,6 +33,10 @@ fun UsersScreen() {
         }
     }
 
+    LaunchedEffect(Unit) {
+        loadLambda.invoke()
+    }
+
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -41,32 +45,58 @@ fun UsersScreen() {
             Text("Users", style = MaterialTheme.typography.headlineSmall)
             if (isLoading) CircularProgressIndicator()
         }
-        error?.let { AssistChip(onClick = { /* noop */ }, label = { Text("Error: $it") }) }
+        error?.let {
+            AssistChip(
+                onClick = {
+                    error = null
+                    scope.launch { loadLambda.invoke() }
+                },
+                label = { Text("Error: $it") }
+            )
+        }
 
         ElevatedCard {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("tg_id", Modifier.weight(1f))
+                    Text("tgId", Modifier.weight(1f))
                     Text("status", Modifier.weight(1f))
-                    Text("expires_at", Modifier.weight(1f))
-                    Text("totalGB", Modifier.weight(1f))
+                    Text("expiredAt", Modifier.weight(1f))
+                    Text("totalTraffic", Modifier.weight(1f))
                     Spacer(Modifier.width(100.dp))
                 }
                 users.forEach { u ->
                     HorizontalDivider()
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(u.telegramId?.toString() ?: "—", Modifier.weight(1f))
-                        Text(u.state.toString(), Modifier.weight(1f))
-                        Text(u.expiresAt ?: "—", Modifier.weight(1f))
-                        Text(u.totalGB?.toString() ?: "—", Modifier.weight(1f))
-                        Button(onClick = {
-                            scope.launch {
-                                try {
-                                    api.setUserStatus(u.id, if (u.state == 0) "blocked" else "active")
-                                } catch (_: Throwable) {
+                        Text(u.status, Modifier.weight(1f))
+                        Text(u.expiredAt ?: "—", Modifier.weight(1f))
+                        Text(u.totalTraffic?.toString() ?: "—", Modifier.weight(1f))
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    try {
+                                        val newStatus = if (u.status == "BLOCKED") "ACTIVE" else "BLOCKED"
+                                        val response = api.setUserStatus(u.id, newStatus)
+                                        val isSuccess = response.getOrThrow()
+                                        error = if (isSuccess) null else "Failed to toggle status"
+
+                                        if (isSuccess) {
+                                            users = users.toMutableList()
+                                                .map { user ->
+                                                    if (user.id == u.id) {
+                                                        user.copy(status = newStatus)
+                                                    } else {
+                                                        user
+                                                    }
+                                                }
+                                        }
+                                    } catch (t: Throwable) {
+                                        t.printStackTrace()
+                                        error = t.toString()
+                                    }
                                 }
                             }
-                        }) { Text("Toggle") }
+                        ) { Text("Toggle") }
                     }
                 }
                 if (users.isEmpty() && !isLoading && error == null) {

@@ -30,7 +30,11 @@ fun InvitesScreen() {
     val loadLambda: suspend () -> Unit by rememberUpdatedState {
         isLoading = true
         error = try {
-            val res = api.createInvite().getOrThrow()
+            val res = api.createInvite(
+                nodeIds = null,
+                totalTraffic = null,
+                durationDays = null
+            ).getOrThrow()
             created = res
             null
         } catch (e: Throwable) {

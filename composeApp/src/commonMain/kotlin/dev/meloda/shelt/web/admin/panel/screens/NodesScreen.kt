@@ -118,7 +118,6 @@ fun NodesScreen() {
             )
         }
 
-
         val blurValue by animateDpAsState(
             targetValue = if (isBlurred) 50.dp else 0.dp,
             label = "blur value"
@@ -138,19 +137,36 @@ fun NodesScreen() {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(n.name, Modifier.weight(1f))
                         Text(n.url ?: "—", Modifier.weight(1f).blur(blurValue))
-                        Text(n.status ?: "active", Modifier.weight(1f))
+                        Text(n.status ?: "—", Modifier.weight(1f))
                         Text(n.updatedAt ?: "—", Modifier.weight(1f))
                         Button(
                             onClick = {
                                 scope.launch {
                                     try {
-                                        api.deployNode(n.id)
-                                    } catch (_: Throwable) {
+                                        error = null
+                                        val result = api.deployNode(n.id).getOrNull()
+                                        if (result != null && result.applied) {
+                                            nodes = nodes.map { node ->
+                                                if (node.id == n.id) {
+                                                    node.copy(status = "ACTIVE")
+                                                } else node
+                                            }
+                                        } else {
+                                            error = "Failed to deploy node"
+                                            nodes = nodes.map { node ->
+                                                if (node.id == n.id) {
+                                                    node.copy(status = "ERROR")
+                                                } else node
+                                            }
+                                        }
+                                    } catch (t: Throwable) {
+                                        t.printStackTrace()
+                                        error = t.toString()
                                     }
                                 }
                             }
                         ) {
-                            Text("Info")
+                            Text("Deploy")
                         }
                     }
                 }
