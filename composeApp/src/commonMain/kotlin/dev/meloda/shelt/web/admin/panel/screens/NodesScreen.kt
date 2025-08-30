@@ -11,16 +11,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.meloda.shelt.web.admin.panel.network.Api
 import dev.meloda.shelt.web.admin.panel.network.model.NodeDto
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
-import shelt_admin_panel.composeapp.generated.resources.Res
-import shelt_admin_panel.composeapp.generated.resources.refresh_24px
-import shelt_admin_panel.composeapp.generated.resources.visibility_24px
-import shelt_admin_panel.composeapp.generated.resources.visibility_off_24px
+import shelt_admin_panel.composeapp.generated.resources.*
 
 @Composable
 fun NodesScreen() {
@@ -42,6 +40,30 @@ fun NodesScreen() {
             e.message ?: "Failed to load nodes"
         } finally {
             isLoading = false
+        }
+    }
+
+    val toggleNode: suspend (nodeId: String) -> Unit by rememberUpdatedState { nodeId ->
+        try {
+            error = null
+            val result = api.deployNode(nodeId).getOrNull()
+            if (result != null && result.applied) {
+                nodes = nodes.map { node ->
+                    if (node.id == nodeId) {
+                        node.copy(status = "ACTIVE")
+                    } else node
+                }
+            } else {
+                error = "Failed to deploy node"
+                nodes = nodes.map { node ->
+                    if (node.id == nodeId) {
+                        node.copy(status = "ERROR")
+                    } else node
+                }
+            }
+        } catch (t: Throwable) {
+            t.printStackTrace()
+            error = t.toString()
         }
     }
 
@@ -118,55 +140,76 @@ fun NodesScreen() {
             )
         }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
         val blurValue by animateDpAsState(
-            targetValue = if (isBlurred) 50.dp else 0.dp,
+            targetValue = if (isBlurred) 24.dp else 0.dp,
             label = "blur value"
         )
 
         ElevatedCard {
-            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("name", Modifier.weight(1f))
-                    Text("host", Modifier.weight(1f))
-                    Text("status", Modifier.weight(1f))
-                    Text("updated_at", Modifier.weight(1f))
-                    Spacer(Modifier.width(100.dp))
+            Column(
+                modifier = Modifier
+                    .padding(12.dp)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "name",
+                        modifier = Modifier.weight(0.5f),
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "host",
+                        modifier = Modifier.weight(1f),
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "status",
+                        modifier = Modifier.weight(0.2f),
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "updated_at",
+                        modifier = Modifier.weight(1f),
+                        fontWeight = FontWeight.Medium
+                    )
+                    Spacer(Modifier.width(48.dp))
                 }
                 nodes.forEach { n ->
                     HorizontalDivider()
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(n.name, Modifier.weight(1f))
-                        Text(n.url ?: "—", Modifier.weight(1f).blur(blurValue))
-                        Text(n.status ?: "—", Modifier.weight(1f))
-                        Text(n.updatedAt ?: "—", Modifier.weight(1f))
-                        Button(
-                            onClick = {
-                                scope.launch {
-                                    try {
-                                        error = null
-                                        val result = api.deployNode(n.id).getOrNull()
-                                        if (result != null && result.applied) {
-                                            nodes = nodes.map { node ->
-                                                if (node.id == n.id) {
-                                                    node.copy(status = "ACTIVE")
-                                                } else node
-                                            }
-                                        } else {
-                                            error = "Failed to deploy node"
-                                            nodes = nodes.map { node ->
-                                                if (node.id == n.id) {
-                                                    node.copy(status = "ERROR")
-                                                } else node
-                                            }
-                                        }
-                                    } catch (t: Throwable) {
-                                        t.printStackTrace()
-                                        error = t.toString()
-                                    }
-                                }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = n.name,
+                            modifier = Modifier.weight(0.5f)
+                        )
+                        Text(
+                            text = n.url ?: "—",
+                            modifier = Modifier.weight(1f).blur(blurValue)
+                        )
+                        Text(
+                            text = n.status ?: "—",
+                            modifier = Modifier.weight(0.2f)
+                        )
+                        Text(
+                            text = n.updatedAt ?: "—",
+                            modifier = Modifier.weight(1f)
+                        )
+                        Row {
+                            IconButton(onClick = { scope.launch { toggleNode.invoke(n.id) } }) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.arrow_upload_ready_24px),
+                                    contentDescription = null
+                                )
                             }
-                        ) {
-                            Text("Deploy")
                         }
                     }
                 }
