@@ -8,7 +8,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.meloda.shelt.web.admin.panel.navigation.Route
+import dev.meloda.shelt.web.admin.panel.network.Api
 import dev.meloda.shelt.web.admin.panel.screens.*
 import dev.meloda.shelt.web.admin.panel.settings.SettingsController
 import dev.meloda.shelt.web.admin.panel.theme.AppTheme
@@ -27,11 +30,23 @@ fun App() {
         Napier.base(DebugAntilog())
     }
 
+    val api: Api = koinInject()
+
     val settingsController: SettingsController = koinInject()
-    val settings = settingsController.settings
+    val settings by settingsController.settings.collectAsStateWithLifecycle()
 
     LaunchedEffect(true) {
         settingsController.loadAppSettings()
+    }
+
+    LaunchedEffect(settings.url, settings.token) {
+        if (settings.url != null) {
+            api.baseUrl = settings.url
+        }
+        if (settings.token != null) {
+            api.token = settings.token
+        }
+        api.updateClient()
     }
 
     AppTheme(themeMode = settings.themeMode) {
@@ -39,8 +54,13 @@ fun App() {
 
         Scaffold(
             topBar = {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    TopAppBar(title = { Text("Shelt Admin Panel") })
+                Column(modifier = Modifier.fillMaxWidth().height(64.dp)) {
+                    Text(
+                        text = "Shelt Admin Panel",
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.fillMaxSize().padding(start = 16.dp),
+                        lineHeight = 64.sp
+                    )
                     HorizontalDivider()
                 }
             },
@@ -103,8 +123,9 @@ fun App() {
                             }
                         )
                     }
-                    VerticalDivider(modifier = Modifier.width(1.dp).fillMaxHeight())
-                    Box(Modifier.weight(1f).fillMaxHeight().padding(16.dp)) {
+                    VerticalDivider(modifier = Modifier.fillMaxHeight())
+
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                         when (route) {
                             Route.DASHBOARD -> DashboardScreen()
                             Route.USERS -> UsersScreen()

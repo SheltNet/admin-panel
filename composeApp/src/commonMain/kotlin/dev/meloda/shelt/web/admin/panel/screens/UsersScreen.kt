@@ -1,17 +1,25 @@
 package dev.meloda.shelt.web.admin.panel.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.meloda.shelt.web.admin.panel.network.Api
 import dev.meloda.shelt.web.admin.panel.network.model.UserDto
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
+import shelt_admin_panel.composeapp.generated.resources.Res
+import shelt_admin_panel.composeapp.generated.resources.refresh_24px
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun UsersScreen() {
@@ -24,7 +32,7 @@ fun UsersScreen() {
     val loadLambda: suspend () -> Unit by rememberUpdatedState {
         isLoading = true
         error = try {
-            users = api.listUsers().getOrThrow()
+            users = api.getUsers().getOrThrow()
             null
         } catch (e: Throwable) {
             e.message ?: "Failed to load users"
@@ -38,69 +46,156 @@ fun UsersScreen() {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Users", style = MaterialTheme.typography.headlineSmall)
-            if (isLoading) CircularProgressIndicator()
+        Row(
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Users",
+                style = MaterialTheme.typography.headlineSmall
+            )
+
+            Row(
+                modifier = Modifier.wrapContentSize(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AnimatedVisibility(!isLoading) {
+                    IconButton(onClick = { scope.launch { loadLambda.invoke() } }) {
+                        Icon(
+                            painter = painterResource(Res.drawable.refresh_24px),
+                            contentDescription = null
+                        )
+                    }
+                }
+
+                AnimatedVisibility(isLoading) {
+                    Box(
+                        modifier = Modifier.size(48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.dp
+                        )
+                    }
+                }
+            }
         }
-        error?.let {
+
+        LaunchedEffect(error) {
+            if (error != null) {
+                delay(5.seconds)
+                error = null
+            }
+        }
+        AnimatedVisibility(visible = error != null) {
             AssistChip(
-                onClick = {
-                    error = null
-                    scope.launch { loadLambda.invoke() }
-                },
-                label = { Text("Error: $it") }
+                onClick = { error = null },
+                label = { Text("Error: $error") }
             )
         }
 
         ElevatedCard {
-            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("tgId", Modifier.weight(1f))
-                    Text("status", Modifier.weight(1f))
-                    Text("expiredAt", Modifier.weight(1f))
-                    Text("totalTraffic", Modifier.weight(1f))
-                    Spacer(Modifier.width(100.dp))
-                }
-                users.forEach { u ->
-                    HorizontalDivider()
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(u.telegramId?.toString() ?: "—", Modifier.weight(1f))
-                        Text(u.status, Modifier.weight(1f))
-                        Text(u.expiredAt ?: "—", Modifier.weight(1f))
-                        Text(u.totalTraffic?.toString() ?: "—", Modifier.weight(1f))
-                        Button(
-                            onClick = {
-                                scope.launch {
-                                    try {
-                                        val newStatus = if (u.status == "BLOCKED") "ACTIVE" else "BLOCKED"
-                                        val response = api.setUserStatus(u.id, newStatus)
-                                        val isSuccess = response.getOrThrow()
-                                        error = if (isSuccess) null else "Failed to toggle status"
-
-                                        if (isSuccess) {
-                                            users = users.toMutableList()
-                                                .map { user ->
-                                                    if (user.id == u.id) {
-                                                        user.copy(status = newStatus)
-                                                    } else {
-                                                        user
-                                                    }
-                                                }
-                                        }
-                                    } catch (t: Throwable) {
-                                        t.printStackTrace()
-                                        error = t.toString()
-                                    }
-                                }
-                            }
-                        ) { Text("Toggle") }
+            if (users.isEmpty() && !isLoading && error == null) {
+                Text("No users yet.")
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp)
+                        .fillMaxWidth()
+                ) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(48.dp).animateContentSize(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "tgId",
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = "status",
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = "expiredAt",
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = "totalTraffic",
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(modifier = Modifier.width(48.dp))
+                        }
+                        HorizontalDivider()
                     }
-                }
-                if (users.isEmpty() && !isLoading && error == null) {
-                    Text("No users yet.")
+
+                    itemsIndexed(
+                        items = users,
+                        key = { _, user -> user.id }
+                    ) { index, user ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(48.dp).animateContentSize(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = user.telegramId?.toString() ?: "—",
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = user.status,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = user.expiredAt ?: "—",
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = user.totalTraffic?.toString() ?: "—",
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(Modifier.width(48.dp))
+//                        Button(
+//                            onClick = {
+//                                scope.launch {
+//                                    try {
+//                                        val newStatus = if (u.status == "BLOCKED") "ACTIVE" else "BLOCKED"
+//                                        val response = api.setUserStatus(u.id, newStatus)
+//                                        val isSuccess = response.getOrThrow()
+//                                        error = if (isSuccess) null else "Failed to toggle status"
+//
+//                                        if (isSuccess) {
+//                                            users = users.toMutableList()
+//                                                .map { user ->
+//                                                    if (user.id == u.id) {
+//                                                        user.copy(status = newStatus)
+//                                                    } else {
+//                                                        user
+//                                                    }
+//                                                }
+//                                        }
+//                                    } catch (t: Throwable) {
+//                                        t.printStackTrace()
+//                                        error = t.toString()
+//                                    }
+//                                }
+//                            }
+//                        ) { Text("Toggle") }
+                        }
+
+                        if (index != users.lastIndex) {
+                            HorizontalDivider()
+                        }
+                    }
                 }
             }
         }

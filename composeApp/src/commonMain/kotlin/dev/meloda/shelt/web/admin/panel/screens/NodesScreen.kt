@@ -1,25 +1,29 @@
 package dev.meloda.shelt.web.admin.panel.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.meloda.shelt.web.admin.panel.network.Api
 import dev.meloda.shelt.web.admin.panel.network.model.NodeDto
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import shelt_admin_panel.composeapp.generated.resources.*
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @Composable
 fun NodesScreen() {
     val api: Api = koinInject()
@@ -28,11 +32,12 @@ fun NodesScreen() {
     var isLoading by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var nodes by rememberSaveable { mutableStateOf<List<NodeDto>>(emptyList()) }
+    var loadingNodes by rememberSaveable { mutableStateOf<Set<String>>(setOf()) }
 
-    val loadLambda: suspend () -> Unit by rememberUpdatedState {
+    val loadNodesLambda: suspend () -> Unit by rememberUpdatedState {
         isLoading = true
         error = try {
-            val result = api.listNodes()
+            val result = api.getNodes()
             nodes = result.getOrThrow()
             null
         } catch (e: Throwable) {
@@ -43,14 +48,53 @@ fun NodesScreen() {
         }
     }
 
+    val deployAllNodesLambda: suspend () -> Unit by rememberUpdatedState {
+        isLoading = true
+        loadingNodes = loadingNodes.toMutableSet().also { set ->
+            set.addAll(nodes.map { it.id })
+        }.toSet()
+
+        error = try {
+            val result = api.deployAllNodes()!!
+            println("DEPLOY_ALL_RESULT: $result")
+
+            nodes = nodes.map { node ->
+                node.copy(
+                    status = when {
+                        result.failed.any { it.nodeId == node.id } -> "ERROR"
+                        result.success.any { it.nodeId == node.id } -> "ACTIVE"
+                        else -> "UNKNOWN"
+                    }
+                )
+            }
+
+            null
+        } catch (e: Throwable) {
+            e.printStackTrace()
+            e.message ?: "Failed to deploy all nodes"
+        } finally {
+            isLoading = false
+            loadingNodes = setOf()
+        }
+    }
+
+    var showHosts by rememberSaveable {
+        mutableStateOf(false)
+    }
+
     val toggleNode: suspend (nodeId: String) -> Unit by rememberUpdatedState { nodeId ->
         try {
             error = null
+            loadingNodes = loadingNodes.toMutableSet().also { it.add(nodeId) }.toSet()
             val result = api.deployNode(nodeId).getOrNull()
             if (result != null && result.applied) {
+                val updatedNode = api.getNode(nodeId).getOrNull()
                 nodes = nodes.map { node ->
                     if (node.id == nodeId) {
-                        node.copy(status = "ACTIVE")
+                        updatedNode ?: node.copy(
+                            status = "ACTIVE",
+                            updatedAt = Clock.System.now().toString()
+                        )
                     } else node
                 }
             } else {
@@ -64,20 +108,21 @@ fun NodesScreen() {
         } catch (t: Throwable) {
             t.printStackTrace()
             error = t.toString()
+        } finally {
+            loadingNodes = loadingNodes.toMutableSet().also { it.remove(nodeId) }.toSet()
         }
     }
 
     LaunchedEffect(Unit) {
-        loadLambda.invoke()
-    }
-
-    var isBlurred by rememberSaveable {
-        mutableStateOf(true)
+        loadNodesLambda.invoke()
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .animateContentSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -93,12 +138,10 @@ fun NodesScreen() {
                 modifier = Modifier.wrapContentSize(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = { isBlurred = !isBlurred }
-                ) {
+                IconButton(onClick = { showHosts = !showHosts }) {
                     Icon(
                         painter = painterResource(
-                            if (isBlurred) Res.drawable.visibility_24px
+                            if (showHosts) Res.drawable.visibility_24px
                             else Res.drawable.visibility_off_24px
                         ),
                         contentDescription = null
@@ -106,9 +149,16 @@ fun NodesScreen() {
                 }
 
                 AnimatedVisibility(!isLoading) {
-                    IconButton(
-                        onClick = { scope.launch { loadLambda.invoke() } }
-                    ) {
+                    IconButton(onClick = { scope.launch { deployAllNodesLambda.invoke() } }) {
+                        Icon(
+                            painter = painterResource(Res.drawable.arrow_upload_ready_24px),
+                            contentDescription = null
+                        )
+                    }
+                }
+
+                AnimatedVisibility(!isLoading) {
+                    IconButton(onClick = { scope.launch { loadNodesLambda.invoke() } }) {
                         Icon(
                             painter = painterResource(Res.drawable.refresh_24px),
                             contentDescription = null
@@ -130,91 +180,131 @@ fun NodesScreen() {
             }
         }
 
-        error?.let {
+        LaunchedEffect(error) {
+            if (error != null) {
+                delay(5.seconds)
+                error = null
+            }
+        }
+        AnimatedVisibility(visible = error != null) {
             AssistChip(
-                onClick = {
-                    error = null
-                    scope.launch { loadLambda.invoke() }
-                },
-                label = { Text("Error: $it") }
+                onClick = { error = null },
+                label = { Text("Error: $error") }
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        val blurValue by animateDpAsState(
-            targetValue = if (isBlurred) 24.dp else 0.dp,
-            label = "blur value"
-        )
-
         ElevatedCard {
-            Column(
-                modifier = Modifier
-                    .padding(12.dp)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+            if (nodes.isEmpty() && !isLoading && error == null) {
+                Text(text = "No nodes yet.")
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp)
+                        .fillMaxWidth()
                 ) {
-                    Text(
-                        text = "name",
-                        modifier = Modifier.weight(0.5f),
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = "host",
-                        modifier = Modifier.weight(1f),
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = "status",
-                        modifier = Modifier.weight(0.2f),
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = "updated_at",
-                        modifier = Modifier.weight(1f),
-                        fontWeight = FontWeight.Medium
-                    )
-                    Spacer(Modifier.width(48.dp))
-                }
-                nodes.forEach { n ->
-                    HorizontalDivider()
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = n.name,
-                            modifier = Modifier.weight(0.5f)
-                        )
-                        Text(
-                            text = n.url ?: "—",
-                            modifier = Modifier.weight(1f).blur(blurValue)
-                        )
-                        Text(
-                            text = n.status ?: "—",
-                            modifier = Modifier.weight(0.2f)
-                        )
-                        Text(
-                            text = n.updatedAt ?: "—",
-                            modifier = Modifier.weight(1f)
-                        )
-                        Row {
-                            IconButton(onClick = { scope.launch { toggleNode.invoke(n.id) } }) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.arrow_upload_ready_24px),
-                                    contentDescription = null
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(48.dp).animateContentSize(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "name",
+                                modifier = Modifier.weight(0.5f),
+                                fontWeight = FontWeight.Medium
+                            )
+                            AnimatedVisibility(
+                                visible = showHosts,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(
+                                    text = "host",
+                                    fontWeight = FontWeight.Medium
                                 )
                             }
+                            Text(
+                                text = "status",
+                                modifier = Modifier.weight(0.2f),
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = "updated_at",
+                                modifier = Modifier.weight(1f),
+                                fontWeight = FontWeight.Medium
+                            )
+                            Spacer(Modifier.width(48.dp))
                         }
                     }
-                }
-                if (nodes.isEmpty() && !isLoading && error == null) {
-                    Text("No nodes yet.")
+
+                    item {
+                        AnimatedVisibility(nodes.isNotEmpty()) {
+                            HorizontalDivider()
+                            Spacer(modifier = Modifier.height(6.dp))
+                        }
+                    }
+
+                    itemsIndexed(
+                        items = nodes,
+                        key = { _, node -> node.id }
+                    ) { index, node ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
+                                .animateContentSize(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = node.name,
+                                modifier = Modifier.weight(0.5f)
+                            )
+                            AnimatedVisibility(
+                                visible = showHosts,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(text = node.url ?: "—")
+                            }
+                            Text(
+                                text = node.status ?: "—",
+                                modifier = Modifier.weight(0.2f)
+                            )
+                            Text(
+                                text = node.updatedAt ?: "—",
+                                modifier = Modifier.weight(1f)
+                            )
+                            Box(
+                                modifier = Modifier.size(48.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                when {
+                                    isLoading -> Unit
+
+                                    loadingNodes.any { it == node.id } -> {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(24.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                    }
+
+                                    else -> {
+                                        IconButton(onClick = { scope.launch { toggleNode.invoke(node.id) } }) {
+                                            Icon(
+                                                painter = painterResource(Res.drawable.arrow_upload_ready_24px),
+                                                contentDescription = null
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        if (index != nodes.lastIndex) {
+                            HorizontalDivider()
+                        }
+                    }
                 }
             }
         }

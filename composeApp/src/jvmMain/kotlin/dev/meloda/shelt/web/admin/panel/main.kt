@@ -41,7 +41,7 @@ fun main() = application {
         state = windowState,
         onCloseRequest = ::exitApplication
     ) {
-        window.minimumSize = Dimension(800, 600)
+        window.minimumSize = Dimension(320, 480)
 
         KoinApplication(
             application = {

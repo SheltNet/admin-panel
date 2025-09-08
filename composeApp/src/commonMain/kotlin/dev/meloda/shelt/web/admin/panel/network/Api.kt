@@ -1,10 +1,6 @@
 package dev.meloda.shelt.web.admin.panel.network
 
-import dev.meloda.shelt.web.admin.panel.network.model.ApiResponse
-import dev.meloda.shelt.web.admin.panel.network.model.ApplyResult
-import dev.meloda.shelt.web.admin.panel.network.model.NodeDto
-import dev.meloda.shelt.web.admin.panel.network.model.UserDto
-import dev.meloda.shelt.web.admin.panel.settings.SettingsController
+import dev.meloda.shelt.web.admin.panel.network.model.*
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.plugins.*
@@ -12,25 +8,15 @@ import io.ktor.client.request.*
 import io.ktor.client.request.forms.*
 import io.ktor.http.*
 
-class Api(
-    private val settingsController: SettingsController,
-    private val baseClient: HttpClient,
-) {
-    private val baseUrl: String? get() = settingsController.settings.url
-    private val token: String? get() = settingsController.settings.token
+class Api(private val baseClient: HttpClient) {
 
-    private val client: HttpClient
-        get() = baseClient.config {
-            defaultRequest {
-                baseUrl?.let { url(it) }
-                token?.takeIf { it.isNotBlank() }
-                    ?.let {
-                        header("X-API-KEY", it)
-                    }
-            }
-        }
+    private lateinit var client: HttpClient
 
-    suspend fun listUsers(): ApiResponse<List<UserDto>> = client.get("/api/v1/users").body()
+    var baseUrl: String? = null
+    var token: String? = null
+
+    suspend fun getUsers(): ApiResponse<List<UserDto>> = client.get("/api/v1/users").body()
+
     suspend fun setUserStatus(id: String, status: String): ApiResponse<Boolean> =
         client.post("/api/v1/users/$id/status") {
             contentType(ContentType.Application.Json)
@@ -51,9 +37,28 @@ class Api(
         }
     }.body()
 
-    suspend fun listNodes(): ApiResponse<List<NodeDto>> {
+    suspend fun getNodes(): ApiResponse<List<NodeDto>> {
         return client.get("/api/v1/nodes").body()
     }
 
+    suspend fun getNode(id: String): ApiResponse<NodeDto?> = client.get("/api/v1/nodes/$id").body()
+
     suspend fun deployNode(id: String): ApiResponse<ApplyResult?> = client.post("/api/v1/nodes/$id/deploy").body()
+
+    suspend fun deployAllNodes(): DeployAllResponse? = client.post("/api/v1/nodes/batch/deploy") {
+        timeout {
+            requestTimeoutMillis = 25000
+            socketTimeoutMillis = 25000
+        }
+    }.body()
+
+    fun updateClient() {
+        client = baseClient.config {
+            install(HttpTimeout)
+            defaultRequest {
+                baseUrl?.let { url(it) }
+                token?.takeIf { it.isNotBlank() }?.let { header("X-API-KEY", it) }
+            }
+        }
+    }
 }

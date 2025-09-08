@@ -1,19 +1,21 @@
 package dev.meloda.shelt.web.admin.panel.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.meloda.overseerr.settings.model.ThemeMode
 import dev.meloda.shelt.web.admin.panel.settings.SettingsController
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -22,68 +24,80 @@ fun SettingsScreen() {
     val scope = rememberCoroutineScope()
 
     val settingsController: SettingsController = koinInject()
-    val settings = settingsController.settings
+    val settings by settingsController.settings.collectAsStateWithLifecycle()
 
     var saved by rememberSaveable { mutableStateOf(false) }
 
+    var localUrl by rememberSaveable { mutableStateOf(settings.url.orEmpty()) }
+    var localToken by rememberSaveable { mutableStateOf(settings.token.orEmpty()) }
+
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+            .animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Settings", style = MaterialTheme.typography.headlineSmall)
-        Text("Dark mode", style = MaterialTheme.typography.titleMedium)
+        Row(
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Settings",
+                style = MaterialTheme.typography.headlineSmall
+            )
+        }
+
+        Text(
+            text = "Dark mode",
+            style = MaterialTheme.typography.titleMedium
+        )
+
         SingleChoiceSegmentedButtonRow {
             SegmentedButton(
                 selected = settings.themeMode == ThemeMode.Light,
-                onClick = {
-                    settingsController.updateThemeMode(ThemeMode.Light)
-                },
+                onClick = { settingsController.updateThemeMode(ThemeMode.Light) },
                 shape = RoundedCornerShape(
                     topStart = 4.dp,
                     bottomStart = 4.dp
                 ),
-                label = {
-                    Text(text = "Light")
-                }
+                label = { Text(text = "Light") }
             )
 
             SegmentedButton(
                 selected = settings.themeMode == ThemeMode.Dark,
-                onClick = {
-                    settingsController.updateThemeMode(ThemeMode.Dark)
-                },
+                onClick = { settingsController.updateThemeMode(ThemeMode.Dark) },
                 shape = RoundedCornerShape(0.dp),
-                label = {
-                    Text(text = "Dark")
-                }
+                label = { Text(text = "Dark") }
             )
 
             SegmentedButton(
                 selected = settings.themeMode == ThemeMode.System,
-                onClick = {
-                    settingsController.updateThemeMode(ThemeMode.System)
-                },
+                onClick = { settingsController.updateThemeMode(ThemeMode.System) },
                 shape = RoundedCornerShape(
                     topEnd = 4.dp,
                     bottomEnd = 4.dp
                 ),
-                label = {
-                    Text(text = "System")
-                }
+                label = { Text(text = "System") }
             )
         }
 
-        Text("API", style = MaterialTheme.typography.titleMedium)
+        Text(text = "API", style = MaterialTheme.typography.titleMedium)
 
         OutlinedTextField(
-            value = settings.url.orEmpty(),
-            onValueChange = settingsController::updateUrl,
+            modifier = Modifier.fillMaxWidth(),
+            value = localUrl,
+            onValueChange = { localUrl = it },
             label = { Text("API Base URL") },
             singleLine = true
         )
+
         OutlinedTextField(
-            value = settings.token.orEmpty(),
-            onValueChange = settingsController::updateToken,
+            modifier = Modifier.fillMaxWidth(),
+            value = localToken,
+            onValueChange = { localToken = it },
             label = { Text("Admin Bearer Token") },
             singleLine = true
         )
@@ -92,25 +106,28 @@ fun SettingsScreen() {
             Button(
                 onClick = {
                     scope.launch {
-                        settingsController.saveAppSettings()
+                        settingsController.updateAppSettings { settings ->
+                            settings.copy(url = localUrl, token = localToken)
+                        }
                         saved = true
                     }
                 }
             ) {
-                Text("Save")
+                Text(text = "Save")
             }
 
-            if (saved) {
+            LaunchedEffect(saved) {
+                if (saved) {
+                    delay(2500)
+                    saved = false
+                }
+            }
+            AnimatedVisibility(saved) {
                 AssistChip(
-                    onClick = {
-                        saved = false
-                    },
-                    label = {
-                        Text("Saved ✓")
-                    }
+                    onClick = { saved = false },
+                    label = { Text("Saved ✓") }
                 )
             }
         }
-        Text("LocalStorage keys: vpn.admin.apiBase, vpn.admin.token", style = MaterialTheme.typography.bodySmall)
     }
 }

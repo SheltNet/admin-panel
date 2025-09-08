@@ -1,40 +1,43 @@
 package dev.meloda.shelt.web.admin.panel.settings
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import dev.meloda.overseerr.settings.model.ThemeMode
+import dev.meloda.shelt.web.admin.panel.ext.setValue
 import dev.meloda.shelt.web.admin.panel.settings.model.AppSettings
 import io.github.xxfast.kstore.KStore
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class SettingsController(private val store: KStore<AppSettings>) {
 
-    var settings by mutableStateOf(AppSettings.EMPTY)
-        private set
+    private val _settings = MutableStateFlow(AppSettings.EMPTY)
+    val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
     suspend fun saveAppSettings() {
-        store.set(settings)
+        store.set(settings.value)
     }
 
     suspend fun updateAppSettings(update: (AppSettings) -> AppSettings) {
-        store.set(update(settings))
+        val newSettings = update(settings.value)
+        _settings.setValue { newSettings }
+        store.set(newSettings)
     }
 
     suspend fun loadAppSettings(): AppSettings {
         val loadedSettings = store.get() ?: AppSettings.EMPTY
-        settings = loadedSettings
+        _settings.setValue { loadedSettings }
         return loadedSettings
     }
 
     fun updateUrl(newUrl: String) {
-        settings = settings.copy(url = newUrl)
+        _settings.setValue { settings.value.copy(url = newUrl) }
     }
 
     fun updateToken(newToken: String) {
-        settings = settings.copy(token = newToken)
+        _settings.setValue { settings.value.copy(token = newToken) }
     }
 
     fun updateThemeMode(newThemeMode: ThemeMode) {
-        settings = settings.copy(themeMode = newThemeMode)
+        _settings.setValue { settings.value.copy(themeMode = newThemeMode) }
     }
 }
