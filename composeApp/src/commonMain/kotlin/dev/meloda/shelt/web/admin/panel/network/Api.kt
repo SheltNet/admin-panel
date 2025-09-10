@@ -45,12 +45,15 @@ class Api(private val baseClient: HttpClient) {
 
     suspend fun deployNode(id: String): ApiResponse<ApplyResult?> = client.post("/api/v1/nodes/$id/deploy").body()
 
-    suspend fun deployAllNodes(): DeployAllResponse? = client.post("/api/v1/nodes/batch/deploy") {
-        timeout {
-            requestTimeoutMillis = 25000
-            socketTimeoutMillis = 25000
-        }
-    }.body()
+    suspend fun deployAllNodes(userId: String? = null): DeployAllResponse? =
+        client.post("/api/v1/nodes/batch/deploy") {
+            timeout {
+                requestTimeoutMillis = 25000
+                socketTimeoutMillis = 25000
+            }
+
+            userId?.let { url { parameters.append("userId", userId) } }
+        }.body()
 
     fun updateClient() {
         client = baseClient.config {

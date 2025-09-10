@@ -163,33 +163,49 @@ fun UsersScreen() {
                                 text = user.totalTraffic?.toString() ?: "—",
                                 modifier = Modifier.weight(1f)
                             )
-                            Spacer(Modifier.width(48.dp))
-//                        Button(
-//                            onClick = {
-//                                scope.launch {
-//                                    try {
-//                                        val newStatus = if (u.status == "BLOCKED") "ACTIVE" else "BLOCKED"
-//                                        val response = api.setUserStatus(u.id, newStatus)
-//                                        val isSuccess = response.getOrThrow()
-//                                        error = if (isSuccess) null else "Failed to toggle status"
-//
-//                                        if (isSuccess) {
-//                                            users = users.toMutableList()
-//                                                .map { user ->
-//                                                    if (user.id == u.id) {
-//                                                        user.copy(status = newStatus)
-//                                                    } else {
-//                                                        user
-//                                                    }
-//                                                }
-//                                        }
-//                                    } catch (t: Throwable) {
-//                                        t.printStackTrace()
-//                                        error = t.toString()
-//                                    }
-//                                }
-//                            }
-//                        ) { Text("Toggle") }
+
+                            var localChecked by rememberSaveable { mutableStateOf(user.status == "ACTIVE") }
+
+                            Switch(
+                                checked = localChecked,
+                                onCheckedChange = { checked ->
+                                    localChecked = checked
+
+                                    scope.launch {
+                                        try {
+                                            val newStatus = if (user.status == "BLOCKED") "ACTIVE" else "BLOCKED"
+                                            val response = api.setUserStatus(user.id, newStatus)
+                                            val isSuccess = response.getOrThrow()
+                                            error = if (isSuccess) null else "Failed to toggle user status"
+
+                                            if (isSuccess) {
+                                                users = users.toMutableList()
+                                                    .map { user ->
+                                                        if (user.id == user.id) {
+                                                            user.copy(status = newStatus)
+                                                        } else {
+                                                            user
+                                                        }
+                                                    }
+
+                                                val deployResponse = api.deployAllNodes(userId = user.id)
+                                                error =
+                                                    if (deployResponse != null) null else "Failed to deploy user's nodes"
+
+                                                if (deployResponse == null) {
+                                                    localChecked = !localChecked
+                                                }
+                                            } else {
+                                                localChecked = !localChecked
+                                            }
+                                        } catch (e: Exception) {
+                                            localChecked = !localChecked
+                                            e.printStackTrace()
+                                            error = e.toString()
+                                        }
+                                    }
+                                }
+                            )
                         }
 
                         if (index != users.lastIndex) {
