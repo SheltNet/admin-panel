@@ -1,6 +1,6 @@
-# VPN Admin (Compose Multiplatform • WASM • JVM)
+# VPN Admin (Compose Multiplatform)
 
-Minimal admin panel skeleton using **Compose UI** on **WASM** and **JVM**.
+Minimal admin panel skeleton using **Compose UI**.
 
 ## Features (MVP)
 
@@ -21,13 +21,13 @@ Minimal admin panel skeleton using **Compose UI** on **WASM** and **JVM**.
 Run the desktop application:
 
 ```bash
-./gradlew :composeApp:run
+./gradlew :composeApp:run[network](composeApp/src/wasmJsMain/kotlin/dev/meloda/shelt/web/admin/panel/network)
 ```
 
 Run the desktop application with hot reload
 
 ```bash
-./gradlew :composeApp:jvmRunHot
+./gradlew :composeApp:hotRunJvm
 ```
 
 Run desktop UI tests:

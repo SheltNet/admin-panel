@@ -73,7 +73,7 @@ fun App() {
                             label = { Text("Dashboard") },
                             icon = {
                                 Icon(
-                                    painter = painterResource(Res.drawable.dashboard_2_24px),
+                                    painter = painterResource(R.drawable.dashboard_2_24px),
                                     contentDescription = null
                                 )
                             }
@@ -84,7 +84,7 @@ fun App() {
                             label = { Text("Users") },
                             icon = {
                                 Icon(
-                                    painter = painterResource(Res.drawable.accessible_forward_24px),
+                                    painter = painterResource(R.drawable.accessible_forward_24px),
                                     contentDescription = null
                                 )
                             }
@@ -95,7 +95,7 @@ fun App() {
                             label = { Text("Nodes") },
                             icon = {
                                 Icon(
-                                    painter = painterResource(Res.drawable.fort_24px),
+                                    painter = painterResource(R.drawable.fort_24px),
                                     contentDescription = null
                                 )
                             }
@@ -106,7 +106,7 @@ fun App() {
                             label = { Text("Invites") },
                             icon = {
                                 Icon(
-                                    painter = painterResource(Res.drawable.forward_to_inbox_24px),
+                                    painter = painterResource(R.drawable.forward_to_inbox_24px),
                                     contentDescription = null
                                 )
                             }
@@ -117,7 +117,7 @@ fun App() {
                             label = { Text("Settings") },
                             icon = {
                                 Icon(
-                                    painter = painterResource(Res.drawable.settings_24px),
+                                    painter = painterResource(R.drawable.settings_24px),
                                     contentDescription = null
                                 )
                             }

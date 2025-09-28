@@ -9,4 +9,6 @@ data class UserDto(
     val status: String,
     val expiredAt: String? = null,
     val totalTraffic: Long? = null,
+    val download: Long,
+    val upload: Long,
 )

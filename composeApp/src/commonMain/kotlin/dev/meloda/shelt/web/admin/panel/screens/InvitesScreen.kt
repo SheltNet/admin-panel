@@ -10,17 +10,20 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
+import dev.meloda.shelt.web.admin.panel.ext.asClipEntry
 import dev.meloda.shelt.web.admin.panel.network.Api
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
-import shelt_admin_panel.composeapp.generated.resources.Res
+import shelt_admin_panel.composeapp.generated.resources.R
 import shelt_admin_panel.composeapp.generated.resources.close_small_24px
 
 @Composable
 fun InvitesScreen() {
     val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboard.current
 
     val api: Api = koinInject()
     var created by rememberSaveable { mutableStateOf<String?>(null) }
@@ -36,6 +39,8 @@ fun InvitesScreen() {
                 durationDays = null
             ).getOrThrow()
             created = res
+
+            clipboard.setClipEntry(created.orEmpty().asClipEntry())
             null
         } catch (e: Throwable) {
             e.printStackTrace()
@@ -84,7 +89,7 @@ fun InvitesScreen() {
                     onClick = { created = null }
                 ) {
                     Icon(
-                        painter = painterResource(Res.drawable.close_small_24px),
+                        painter = painterResource(R.drawable.close_small_24px),
                         contentDescription = null
                     )
                 }

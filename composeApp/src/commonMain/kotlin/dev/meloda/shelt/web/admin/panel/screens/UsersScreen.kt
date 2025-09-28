@@ -10,14 +10,16 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.meloda.shelt.web.admin.panel.network.Api
 import dev.meloda.shelt.web.admin.panel.network.model.UserDto
+import dev.meloda.shelt.web.admin.panel.util.Utils.humanReadable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
-import shelt_admin_panel.composeapp.generated.resources.Res
+import shelt_admin_panel.composeapp.generated.resources.R
 import shelt_admin_panel.composeapp.generated.resources.refresh_24px
 import kotlin.time.Duration.Companion.seconds
 
@@ -69,7 +71,7 @@ fun UsersScreen() {
                 AnimatedVisibility(!isLoading) {
                     IconButton(onClick = { scope.launch { loadLambda.invoke() } }) {
                         Icon(
-                            painter = painterResource(Res.drawable.refresh_24px),
+                            painter = painterResource(R.drawable.refresh_24px),
                             contentDescription = null
                         )
                     }
@@ -102,6 +104,21 @@ fun UsersScreen() {
             )
         }
 
+        val titles = remember {
+            listOf("tgId", "status", "expiredAt", "totalTraffic", "up", "down")
+        }
+
+        val values by rememberUpdatedState { user: UserDto ->
+            listOf(
+                user.telegramId?.toString(),
+                user.status,
+                user.expiredAt,
+                user.totalTraffic?.toString(),
+                user.upload.humanReadable(),
+                user.download.humanReadable()
+            )
+        }
+
         ElevatedCard {
             if (users.isEmpty() && !isLoading && error == null) {
                 Text("No users yet.")
@@ -117,23 +134,14 @@ fun UsersScreen() {
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "tgId",
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = "status",
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = "expiredAt",
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = "totalTraffic",
-                                modifier = Modifier.weight(1f)
-                            )
-                            Spacer(modifier = Modifier.width(48.dp))
+                            titles.forEach { title ->
+                                Text(
+                                    text = title,
+                                    modifier = Modifier.weight(1f),
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(52.dp))
                         }
                         HorizontalDivider()
                     }
@@ -147,22 +155,12 @@ fun UsersScreen() {
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = user.telegramId?.toString() ?: "—",
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = user.status,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = user.expiredAt ?: "—",
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = user.totalTraffic?.toString() ?: "—",
-                                modifier = Modifier.weight(1f)
-                            )
+                            values(user).forEach { value ->
+                                Text(
+                                    text = value ?: "—",
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
 
                             var localChecked by rememberSaveable { mutableStateOf(user.status == "ACTIVE") }
 

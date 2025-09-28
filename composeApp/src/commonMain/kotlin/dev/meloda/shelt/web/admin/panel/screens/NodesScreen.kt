@@ -141,8 +141,8 @@ fun NodesScreen() {
                 IconButton(onClick = { showHosts = !showHosts }) {
                     Icon(
                         painter = painterResource(
-                            if (showHosts) Res.drawable.visibility_24px
-                            else Res.drawable.visibility_off_24px
+                            if (showHosts) R.drawable.visibility_24px
+                            else R.drawable.visibility_off_24px
                         ),
                         contentDescription = null
                     )
@@ -151,7 +151,7 @@ fun NodesScreen() {
                 AnimatedVisibility(!isLoading) {
                     IconButton(onClick = { scope.launch { deployAllNodesLambda.invoke() } }) {
                         Icon(
-                            painter = painterResource(Res.drawable.arrow_upload_ready_24px),
+                            painter = painterResource(R.drawable.arrow_upload_ready_24px),
                             contentDescription = null
                         )
                     }
@@ -160,7 +160,7 @@ fun NodesScreen() {
                 AnimatedVisibility(!isLoading) {
                     IconButton(onClick = { scope.launch { loadNodesLambda.invoke() } }) {
                         Icon(
-                            painter = painterResource(Res.drawable.refresh_24px),
+                            painter = painterResource(R.drawable.refresh_24px),
                             contentDescription = null
                         )
                     }
@@ -290,7 +290,7 @@ fun NodesScreen() {
                                     else -> {
                                         IconButton(onClick = { scope.launch { toggleNode.invoke(node.id) } }) {
                                             Icon(
-                                                painter = painterResource(Res.drawable.arrow_upload_ready_24px),
+                                                painter = painterResource(R.drawable.arrow_upload_ready_24px),
                                                 contentDescription = null
                                             )
                                         }
