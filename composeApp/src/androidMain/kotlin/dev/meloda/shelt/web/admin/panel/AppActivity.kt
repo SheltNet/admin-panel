@@ -7,13 +7,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalWindowInfo
 
-var windowWidth by mutableStateOf(0)
+var windowWidth by mutableIntStateOf(0)
 
 class AppActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        appDir = filesDir.path
         enableEdgeToEdge()
         setContent {
             val width = LocalWindowInfo.current.containerSize.width

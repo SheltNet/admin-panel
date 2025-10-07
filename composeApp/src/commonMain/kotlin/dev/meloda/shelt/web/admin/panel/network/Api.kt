@@ -27,18 +27,28 @@ class Api(private val baseClient: HttpClient) {
         nodeIds: List<String>?,
         totalTraffic: Long?,
         durationDays: Int?,
+        title: String?,
     ): ApiResponse<String> = client.post("/api/v1/invites") {
         contentType(ContentType.Application.FormUrlEncoded)
 
-        formData {
-            nodeIds?.let { append("nodeIds", nodeIds.joinToString(",")) }
-            totalTraffic?.let { append("totalTraffic", totalTraffic) }
-            durationDays?.let { append("durationDays", durationDays) }
-        }
+        setBody(
+            FormDataContent(
+                Parameters.build {
+                    nodeIds?.let { append("nodeIds", nodeIds.joinToString(",")) }
+                    totalTraffic?.let { append("totalTraffic", totalTraffic.toString()) }
+                    durationDays?.let { append("durationDays", durationDays.toString()) }
+                    title?.let { append("title", title) }
+                }
+            )
+        )
     }.body()
 
     suspend fun getNodes(): ApiResponse<List<NodeDto>> {
         return client.get("/api/v1/nodes").body()
+    }
+
+    suspend fun getInvites(): ApiResponse<List<InviteDto>> {
+        return client.get("/api/v1/invites").body()
     }
 
     suspend fun getNode(id: String): ApiResponse<NodeDto?> = client.get("/api/v1/nodes/$id").body()

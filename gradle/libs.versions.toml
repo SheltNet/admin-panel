@@ -12,7 +12,7 @@ koin = "4.1.1"
 viewmodel-compose = "2.9.4"
 haze = "1.6.10"
 kstore = "1.0.0"
-appdirs = "1.4.0"
+appdirs = "2.0.0"
 napier = "2.7.1"
 androidx-navigation-compose = "2.9.0"
 androidx-activity-compose = "1.11.0"
@@ -44,7 +44,7 @@ haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version.ref = 
 kstore = { module = "io.github.xxfast:kstore", version.ref = "kstore" }
 kstore-file = { module = "io.github.xxfast:kstore-file", version.ref = "kstore" }
 kstore-storage = { module = "io.github.xxfast:kstore-storage", version.ref = "kstore" }
-appdirs = { module = "net.harawata:appdirs", version.ref = "appdirs" }
+appdirs = { module = "ca.gosyer:kotlin-multiplatform-appdirs", version.ref = "appdirs" }
 napier = { module = "io.github.aakira:napier", version.ref = "napier" }
 
 [plugins]

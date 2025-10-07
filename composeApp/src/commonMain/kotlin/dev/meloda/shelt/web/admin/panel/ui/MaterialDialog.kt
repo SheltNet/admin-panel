@@ -1,0 +1,289 @@
+package dev.meloda.shelt.web.admin.panel.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import dev.meloda.shelt.web.admin.panel.common.ImmutableList
+import dev.meloda.shelt.web.admin.panel.common.ImmutableList.Companion.toImmutableList
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MaterialDialog(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    confirmText: String? = null,
+    confirmAction: (() -> Unit)? = null,
+    cancelText: String? = null,
+    cancelAction: (() -> Unit)? = null,
+    neutralText: String? = null,
+    neutralAction: (() -> Unit)? = null,
+    title: String? = null,
+    text: String? = null,
+    selectionType: SelectionType = SelectionType.None,
+    items: ImmutableList<String> = ImmutableList.empty(),
+    preSelectedItems: ImmutableList<Int> = ImmutableList.empty(),
+    onItemClick: ((index: Int) -> Unit)? = null,
+    properties: DialogProperties = DialogProperties(),
+    actionInvokeDismiss: ActionInvokeDismiss = ActionInvokeDismiss.IfNoAction,
+    customContent: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    var alertItems by remember {
+        mutableStateOf(
+            items.mapIndexed { index, title ->
+                DialogItem(
+                    title,
+                    preSelectedItems.contains(index)
+                )
+            }
+        )
+    }
+
+    BasicAlertDialog(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        properties = properties
+    ) {
+        var isPlaced by remember { mutableStateOf(false) }
+        val scrollState = rememberScrollState()
+        val canScrollBackward by remember { derivedStateOf { scrollState.value > 0 } }
+        val canScrollForward by remember { derivedStateOf { scrollState.value < scrollState.maxValue } }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = AlertDialogDefaults.containerColor,
+            shape = AlertDialogDefaults.shape,
+            tonalElevation = AlertDialogDefaults.TonalElevation
+        ) {
+            Column(modifier = Modifier.padding(bottom = 10.dp)) {
+                if (title != null) {
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Row {
+                        Spacer(modifier = Modifier.width(24.dp))
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = title,
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        Spacer(modifier = Modifier.width(20.dp))
+                    }
+                }
+
+                AnimatedVisibility(isPlaced && canScrollBackward) {
+                    HorizontalDivider()
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(scrollState)
+                        .onPlaced { isPlaced = true }
+                ) {
+                    if (text != null && title == null) {
+                        Spacer(modifier = Modifier.height(20.dp))
+                    }
+
+                    if (text != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row {
+                            Spacer(modifier = Modifier.width(24.dp))
+                            Text(
+                                modifier = Modifier.weight(1f),
+                                text = text,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(20.dp))
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    if (alertItems.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        AlertItems(
+                            selectionType = selectionType,
+                            items = alertItems,
+                            onItemClick = { index ->
+                                if (selectionType == SelectionType.None) {
+                                    onDismissRequest.invoke()
+                                } else {
+                                    val newItems =
+                                        alertItems.mapIndexed { itemIndex, item ->
+                                            item.copy(isSelected = itemIndex == index)
+                                        }
+
+                                    alertItems = newItems
+                                }
+
+                                onItemClick?.invoke(index)
+                            },
+                            onItemCheckedChanged = { index ->
+                                val newItems = alertItems.toMutableList()
+                                val oldItem = newItems[index]
+                                newItems[index] =
+                                    oldItem.copy(isSelected = !oldItem.isSelected)
+
+                                alertItems = newItems.toImmutableList()
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                    } else {
+                        customContent?.invoke(this)
+                    }
+                }
+
+                AnimatedVisibility(isPlaced && canScrollForward) {
+                    HorizontalDivider()
+                }
+
+                Row {
+                    Spacer(modifier = Modifier.width(20.dp))
+                    if (neutralText != null) {
+                        TextButton(
+                            onClick = {
+                                neutralAction?.invoke() ?: kotlin.run {
+                                    if (actionInvokeDismiss == ActionInvokeDismiss.IfNoAction) {
+                                        onDismissRequest()
+                                    }
+                                }
+
+                                if (actionInvokeDismiss == ActionInvokeDismiss.Always) {
+                                    onDismissRequest()
+                                }
+                            }
+                        ) {
+                            Text(text = neutralText)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    if (cancelText != null) {
+                        TextButton(
+                            onClick = {
+                                cancelAction?.invoke() ?: kotlin.run {
+                                    if (actionInvokeDismiss == ActionInvokeDismiss.IfNoAction) {
+                                        onDismissRequest()
+                                    }
+                                }
+
+                                if (actionInvokeDismiss == ActionInvokeDismiss.Always) {
+                                    onDismissRequest()
+                                }
+                            }
+                        ) {
+                            Text(text = cancelText)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(2.dp))
+
+                    if (confirmText != null) {
+                        TextButton(
+                            onClick = {
+                                confirmAction?.invoke() ?: kotlin.run {
+                                    if (actionInvokeDismiss == ActionInvokeDismiss.IfNoAction) {
+                                        onDismissRequest()
+                                    }
+                                }
+
+                                if (actionInvokeDismiss == ActionInvokeDismiss.Always) {
+                                    onDismissRequest()
+                                }
+                            }
+                        ) {
+                            Text(text = confirmText)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(20.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AlertItems(
+    selectionType: SelectionType,
+    items: ImmutableList<DialogItem>,
+    onItemClick: ((index: Int) -> Unit)? = null,
+    onItemCheckedChanged: ((index: Int) -> Unit)? = null,
+) {
+    items.forEachIndexed { index, item ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .clickable {
+                    if (selectionType == SelectionType.Multi) {
+                        onItemCheckedChanged?.invoke(index)
+                    } else {
+                        onItemClick?.invoke(index)
+                    }
+                },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            when (selectionType) {
+                SelectionType.Multi -> {
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Checkbox(
+                        checked = item.isSelected,
+                        onCheckedChange = {
+                            onItemCheckedChanged?.invoke(index)
+                        }
+                    )
+                }
+
+                SelectionType.Single -> {
+                    Spacer(modifier = Modifier.width(10.dp))
+                    RadioButton(
+                        selected = item.isSelected,
+                        onClick = {
+                            onItemClick?.invoke(index)
+                        }
+                    )
+                }
+
+                SelectionType.None -> {
+                    Spacer(modifier = Modifier.width(26.dp))
+                }
+            }
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                modifier = Modifier.weight(1f),
+                text = item.title,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Spacer(modifier = Modifier.width(20.dp))
+        }
+    }
+}
+
+data class DialogItem(
+    val title: String,
+    val isSelected: Boolean,
+)
+
+sealed class ActionInvokeDismiss {
+    data object Never : ActionInvokeDismiss()
+    data object IfNoAction : ActionInvokeDismiss()
+    data object Always : ActionInvokeDismiss()
+}
+
+sealed class SelectionType {
+    data object Single : SelectionType()
+    data object Multi : SelectionType()
+    data object None : SelectionType()
+}

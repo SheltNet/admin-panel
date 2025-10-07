@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3" >
+  <assemblyIdentity name="shelt-admin-panel" version="1.0.4" processorArchitecture="msil"/>
+  <asmv3:application>
+    <asmv3:windowsSettings xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">
+      <dpiAwareness>true</dpiAwareness>
+    </asmv3:windowsSettings>
+  </asmv3:application>
+</assembly>

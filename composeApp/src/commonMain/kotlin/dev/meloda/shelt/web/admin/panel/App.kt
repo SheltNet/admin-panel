@@ -21,8 +21,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import shelt_admin_panel.composeapp.generated.resources.*
 
-var appDir: String = ""
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App() {

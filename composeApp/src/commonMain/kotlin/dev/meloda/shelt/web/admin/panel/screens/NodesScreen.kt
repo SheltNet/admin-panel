@@ -238,7 +238,7 @@ fun NodesScreen() {
 
                     item {
                         AnimatedVisibility(nodes.isNotEmpty()) {
-                            HorizontalDivider()
+                            HorizontalDivider(thickness = 2.dp)
                             Spacer(modifier = Modifier.height(6.dp))
                         }
                     }

@@ -10,21 +10,28 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import dev.meloda.shelt.web.admin.panel.di.appModule
-import net.harawata.appdirs.AppDirsFactory
+import io.github.aakira.napier.Napier
 import org.koin.compose.KoinApplication
 import java.awt.Dimension
-import java.io.File
 import kotlin.math.roundToInt
 
 var windowWidth by mutableStateOf(0)
 
 fun main() = application {
-    appDir = AppDirsFactory.getInstance()
-        .getUserDataDir("shelt-admin-panel", "1.0.0", "dev.meloda")
+    Thread.setDefaultUncaughtExceptionHandler { _, e ->
+        Napier.e("Error occurred", e)
 
-    LaunchedEffect(appDir) {
-        println("appDir: $appDir")
-        File(appDir).mkdirs()
+//        Dialog(Frame("ERROR"), e.message ?: "Error").apply {
+//            layout = FlowLayout()
+//            val label = Label(e.message)
+//            add(label)
+//            val button = Button("OKE").apply {
+//                addActionListener { dispose() }
+//            }
+//            add(button)
+//            setSize(300, 300)
+//            isVisible = true
+//        }
     }
 
     val density = LocalDensity.current
@@ -41,7 +48,9 @@ fun main() = application {
         state = windowState,
         onCloseRequest = ::exitApplication
     ) {
-        window.minimumSize = Dimension(320, 480)
+        LaunchedEffect(Unit) {
+            window.minimumSize = Dimension(320, 480)
+        }
 
         KoinApplication(
             application = {

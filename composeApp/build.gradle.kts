@@ -18,7 +18,7 @@ compose.resources {
 }
 
 kotlin {
-    androidTarget {
+    androidTarget() {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
         }
@@ -27,7 +27,7 @@ kotlin {
     jvm()
 
     @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
+    wasmJs() {
         outputModuleName.set("composeApp")
         browser {
             val rootDirPath = project.rootDir.path
@@ -94,6 +94,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.kstore.file)
+            implementation(libs.appdirs)
         }
 
         wasmJsMain.dependencies {
@@ -107,14 +108,41 @@ compose.desktop {
     application {
         mainClass = "dev.meloda.shelt.web.admin.panel.MainKt"
 
+        jvmArgs("-Djna.nosys=true")
+
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            targetFormats(
+                TargetFormat.Dmg, TargetFormat.Pkg,
+                TargetFormat.Msi, TargetFormat.Exe,
+                TargetFormat.Deb, TargetFormat.Rpm
+            )
             packageName = "dev.meloda.shelt.web.admin.panel"
-            packageVersion = "1.0.0"
+            packageVersion = "1.0.8"
+
+            modules(
+                "java.se",
+                "jdk.unsupported",
+                "jdk.crypto.ec",
+                "jdk.charsets",
+                "jdk.localedata"
+            )
+
+            windows {
+                console = true
+                upgradeUuid = "3d0aa14a-7217-4daa-8f78-6be3f47b34eb"
+
+                perUserInstall = true
+                shortcut = true
+                dirChooser = true
+            }
+        }
+
+        buildTypes.release.proguard {
+            isEnabled = true
+            configurationFiles.from(project.file("desktop-proguard.pro"))
         }
     }
 }
-
 
 android {
     namespace = "dev.meloda.shelt.web.admin.panel"
@@ -154,17 +182,11 @@ android {
     }
 }
 
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    compilerOptions {
-        freeCompilerArgs.addAll(
-            "-opt-in=kotlin.RequiresOptIn",
-            "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
-            "-opt-in=kotlinx.coroutines.FlowPreview",
-            "-Xexpect-actual-classes"
-        )
-    }
-}
-
-kotlin.sourceSets.all {
-    languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+kotlin {
+    compilerOptions.freeCompilerArgs.addAll(
+        "-opt-in=kotlin.RequiresOptIn",
+        "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
+        "-opt-in=kotlinx.coroutines.FlowPreview",
+        "-Xexpect-actual-classes"
+    )
 }

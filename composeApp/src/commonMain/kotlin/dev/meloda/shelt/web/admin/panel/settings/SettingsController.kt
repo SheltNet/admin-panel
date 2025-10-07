@@ -8,7 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class SettingsController(private val store: KStore<AppSettings>) {
+class SettingsController(storeProvider: SettingsStoreProvider) {
+    private val store: KStore<AppSettings> = storeProvider.provideStore()
 
     private val _settings = MutableStateFlow(AppSettings.EMPTY)
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()

@@ -34,7 +34,7 @@ fun UsersScreen() {
     val loadLambda: suspend () -> Unit by rememberUpdatedState {
         isLoading = true
         error = try {
-            users = api.getUsers().getOrThrow()
+            users = api.getUsers().getOrThrow().sortedBy(UserDto::title)
             null
         } catch (e: Throwable) {
             e.message ?: "Failed to load users"
@@ -105,11 +105,12 @@ fun UsersScreen() {
         }
 
         val titles = remember {
-            listOf("tgId", "status", "expiredAt", "totalTraffic", "up", "down")
+            listOf("title", "tgId", "status", "expired", "total", "up", "down")
         }
 
         val values by rememberUpdatedState { user: UserDto ->
             listOf(
+                user.title,
                 user.telegramId?.toString(),
                 user.status,
                 user.expiredAt,
@@ -143,7 +144,13 @@ fun UsersScreen() {
                             }
                             Spacer(modifier = Modifier.width(52.dp))
                         }
-                        HorizontalDivider()
+                    }
+
+                    item {
+                        AnimatedVisibility(users.isNotEmpty()) {
+                            HorizontalDivider(thickness = 2.dp)
+                            Spacer(modifier = Modifier.height(6.dp))
+                        }
                     }
 
                     itemsIndexed(
@@ -205,6 +212,8 @@ fun UsersScreen() {
                                 }
                             )
                         }
+
+                        Spacer(modifier = Modifier.height(6.dp))
 
                         if (index != users.lastIndex) {
                             HorizontalDivider()
