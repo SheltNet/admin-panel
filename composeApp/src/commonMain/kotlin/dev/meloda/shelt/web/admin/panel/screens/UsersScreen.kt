@@ -178,18 +178,18 @@ fun UsersScreen() {
 
                                     scope.launch {
                                         try {
-                                            val newStatus = if (user.status == "BLOCKED") "ACTIVE" else "BLOCKED"
+                                            val newStatus = if (user.status == "DISABLED") "ACTIVE" else "DISABLED"
                                             val response = api.setUserStatus(user.id, newStatus)
                                             val isSuccess = response.getOrThrow()
                                             error = if (isSuccess) null else "Failed to toggle user status"
 
                                             if (isSuccess) {
                                                 users = users.toMutableList()
-                                                    .map { user ->
-                                                        if (user.id == user.id) {
-                                                            user.copy(status = newStatus)
+                                                    .map { u ->
+                                                        if (u.id == user.id) {
+                                                            u.copy(status = newStatus)
                                                         } else {
-                                                            user
+                                                            u
                                                         }
                                                     }
 
