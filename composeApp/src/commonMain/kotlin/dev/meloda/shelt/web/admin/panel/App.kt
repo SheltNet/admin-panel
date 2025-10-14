@@ -19,7 +19,12 @@ import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
-import shelt_admin_panel.composeapp.generated.resources.*
+import shelt_admin_panel.composeapp.generated.resources.R
+import shelt_admin_panel.composeapp.generated.resources.accessible_forward_24px
+import shelt_admin_panel.composeapp.generated.resources.dashboard_2_24px
+import shelt_admin_panel.composeapp.generated.resources.fort_24px
+import shelt_admin_panel.composeapp.generated.resources.forward_to_inbox_24px
+import shelt_admin_panel.composeapp.generated.resources.settings_24px
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +57,7 @@ fun App() {
 
         Scaffold(
             topBar = {
-                Column(modifier = Modifier.fillMaxWidth().height(64.dp)) {
+                Column(modifier = Modifier.fillMaxWidth().height(64.dp).statusBarsPadding()) {
                     Text(
                         text = "Shelt Admin Panel",
                         style = MaterialTheme.typography.titleLarge,
