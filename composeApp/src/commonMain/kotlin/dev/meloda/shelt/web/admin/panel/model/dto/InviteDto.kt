@@ -1,4 +1,4 @@
-package dev.meloda.shelt.web.admin.panel.network.model
+package dev.meloda.shelt.web.admin.panel.model.dto
 
 import kotlinx.serialization.Serializable
 

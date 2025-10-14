@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.meloda.shelt.web.admin.panel.network.Api
-import dev.meloda.shelt.web.admin.panel.network.model.NodeDto
+import dev.meloda.shelt.web.admin.panel.model.dto.NodeDto
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource

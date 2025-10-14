@@ -1,12 +1,22 @@
 package dev.meloda.shelt.web.admin.panel.network
 
-import dev.meloda.shelt.web.admin.panel.network.model.*
+import dev.meloda.shelt.web.admin.panel.common.Field.Missing.setIfExists
+import dev.meloda.shelt.web.admin.panel.model.ApiResponse
+import dev.meloda.shelt.web.admin.panel.model.ApplyResult
+import dev.meloda.shelt.web.admin.panel.model.DeployAllResponse
+import dev.meloda.shelt.web.admin.panel.model.dto.InviteDto
+import dev.meloda.shelt.web.admin.panel.model.dto.NodeDto
+import dev.meloda.shelt.web.admin.panel.model.dto.UserDto
+import dev.meloda.shelt.web.admin.panel.model.dto.UserUpdateDto
+import dev.meloda.shelt.web.admin.panel.model.entity.UserStatus
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.plugins.*
 import io.ktor.client.request.*
 import io.ktor.client.request.forms.*
 import io.ktor.http.*
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 class Api(private val baseClient: HttpClient) {
 
@@ -21,6 +31,22 @@ class Api(private val baseClient: HttpClient) {
         client.post("/api/v1/users/$id/status") {
             contentType(ContentType.Application.Json)
             setBody(mapOf("status" to status))
+        }.body()
+
+    @ExperimentalTime
+    suspend fun updateUser(id: String, dto: UserUpdateDto): ApiResponse<Boolean> =
+        client.patch("/api/v1/users/$id") {
+            contentType(ContentType.Application.Json)
+            setBody(
+                mutableMapOf<String, Any?>().apply {
+                    setIfExists("title", dto.title)
+                    setIfExists("status", dto.status.mapTo(UserStatus::name))
+                    setIfExists("expiredAt", dto.expiredAt.mapTo(Instant::toString))
+                    setIfExists("totalTraffic", dto.totalTraffic)
+                    setIfExists("download", dto.download)
+                    setIfExists("upload", dto.upload)
+                }
+            )
         }.body()
 
     suspend fun createInvite(

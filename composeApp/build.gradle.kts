@@ -18,7 +18,7 @@ compose.resources {
 }
 
 kotlin {
-    androidTarget() {
+    androidTarget {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
         }
@@ -26,23 +26,14 @@ kotlin {
 
     jvm()
 
+    js {
+        browser()
+        binaries.executable()
+    }
+
     @OptIn(ExperimentalWasmDsl::class)
-    wasmJs() {
-        outputModuleName.set("composeApp")
-        browser {
-            val rootDirPath = project.rootDir.path
-            val projectDirPath = project.projectDir.path
-            commonWebpackConfig {
-                outputFileName = "composeApp.js"
-                devServer = (devServer ?: KotlinWebpackConfig.DevServer()).apply {
-                    static = (static ?: mutableListOf()).apply {
-                        // Serve sources to debug inside browser
-                        add(rootDirPath)
-                        add(projectDirPath)
-                    }
-                }
-            }
-        }
+    wasmJs {
+        browser()
         binaries.executable()
     }
 
@@ -51,6 +42,7 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
+            implementation(compose.materialIconsExtended)
             implementation(compose.components.resources)
             implementation(libs.androidx.navigation.compose)
             implementation(libs.coil)
@@ -59,7 +51,6 @@ kotlin {
             implementation(libs.ktor.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.kotlinx.serialization.json)
-            implementation(libs.kotlinx.serialization.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
@@ -71,6 +62,7 @@ kotlin {
             implementation(libs.haze.materials)
             implementation(libs.kstore)
             implementation(libs.napier)
+            implementation(libs.kotlinx.datetime)
         }
 
         commonTest.dependencies {
@@ -117,7 +109,7 @@ compose.desktop {
                 TargetFormat.Deb, TargetFormat.Rpm
             )
             packageName = "dev.meloda.shelt.web.admin.panel"
-            packageVersion = "1.0.8"
+            packageVersion = "1.0.10"
 
             modules(
                 "java.se",

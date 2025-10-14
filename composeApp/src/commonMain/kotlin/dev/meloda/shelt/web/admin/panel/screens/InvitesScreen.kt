@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.meloda.shelt.web.admin.panel.ext.asClipEntry
 import dev.meloda.shelt.web.admin.panel.network.Api
-import dev.meloda.shelt.web.admin.panel.network.model.InviteDto
+import dev.meloda.shelt.web.admin.panel.model.dto.InviteDto
 import dev.meloda.shelt.web.admin.panel.ui.ActionInvokeDismiss
 import dev.meloda.shelt.web.admin.panel.ui.MaterialDialog
 import io.github.aakira.napier.Napier
