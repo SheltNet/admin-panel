@@ -57,7 +57,7 @@ fun App() {
 
         Scaffold(
             topBar = {
-                Column(modifier = Modifier.fillMaxWidth().height(64.dp).statusBarsPadding()) {
+                Column(modifier = Modifier.fillMaxWidth().height(64.dp)) {
                     Text(
                         text = "Shelt Admin Panel",
                         style = MaterialTheme.typography.titleLarge,
