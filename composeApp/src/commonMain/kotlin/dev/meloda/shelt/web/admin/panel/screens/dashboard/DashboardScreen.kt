@@ -1,4 +1,4 @@
-package dev.meloda.shelt.web.admin.panel.screens
+package dev.meloda.shelt.web.admin.panel.screens.dashboard
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
@@ -11,6 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object DashboardScreen
 
 @Composable
 fun DashboardScreen() {

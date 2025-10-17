@@ -12,16 +12,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.meloda.shelt.web.admin.panel.network.Api
 import dev.meloda.shelt.web.admin.panel.model.dto.NodeDto
+import dev.meloda.shelt.web.admin.panel.model.entity.NodeStatus
+import dev.meloda.shelt.web.admin.panel.network.Api
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import shelt_admin_panel.composeapp.generated.resources.*
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
+
+@Serializable
+data object NodesScreen
 
 @OptIn(ExperimentalTime::class)
 @Composable
@@ -61,9 +66,9 @@ fun NodesScreen() {
             nodes = nodes.map { node ->
                 node.copy(
                     status = when {
-                        result.failed.any { it.nodeId == node.id } -> "ERROR"
-                        result.success.any { it.nodeId == node.id } -> "ACTIVE"
-                        else -> "UNKNOWN"
+                        result.failed.any { it.nodeId == node.id } -> NodeStatus.ERROR.name
+                        result.success.any { it.nodeId == node.id } -> NodeStatus.ACTIVE.name
+                        else -> NodeStatus.UNKNOWN.name
                     }
                 )
             }
@@ -82,17 +87,17 @@ fun NodesScreen() {
         mutableStateOf(false)
     }
 
-    val toggleNode: suspend (nodeId: String) -> Unit by rememberUpdatedState { nodeId ->
+    val deployNode: suspend (nodeId: String) -> Unit by rememberUpdatedState { nodeId ->
         try {
             error = null
             loadingNodes = loadingNodes.toMutableSet().also { it.add(nodeId) }.toSet()
             val result = api.deployNode(nodeId).getOrNull()
-            if (result != null && result.applied) {
+            if (result != null && (result.applied || result.sha == result.prevSha)) {
                 val updatedNode = api.getNode(nodeId).getOrNull()
                 nodes = nodes.map { node ->
                     if (node.id == nodeId) {
                         updatedNode ?: node.copy(
-                            status = "ACTIVE",
+                            status = NodeStatus.ACTIVE.name,
                             updatedAt = Clock.System.now().toString()
                         )
                     } else node
@@ -101,7 +106,7 @@ fun NodesScreen() {
                 error = "Failed to deploy node"
                 nodes = nodes.map { node ->
                     if (node.id == nodeId) {
-                        node.copy(status = "ERROR")
+                        node.copy(status = NodeStatus.ERROR.name)
                     } else node
                 }
             }
@@ -288,7 +293,7 @@ fun NodesScreen() {
                                     }
 
                                     else -> {
-                                        IconButton(onClick = { scope.launch { toggleNode.invoke(node.id) } }) {
+                                        IconButton(onClick = { scope.launch { deployNode.invoke(node.id) } }) {
                                             Icon(
                                                 painter = painterResource(R.drawable.arrow_upload_ready_24px),
                                                 contentDescription = null

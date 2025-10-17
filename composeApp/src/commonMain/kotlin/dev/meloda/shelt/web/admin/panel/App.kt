@@ -1,5 +1,8 @@
 package dev.meloda.shelt.web.admin.panel
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,11 +13,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.meloda.shelt.web.admin.panel.navigation.Route
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import dev.meloda.shelt.web.admin.panel.model.NavigationItem
 import dev.meloda.shelt.web.admin.panel.network.Api
 import dev.meloda.shelt.web.admin.panel.screens.*
 import dev.meloda.shelt.web.admin.panel.settings.SettingsController
 import dev.meloda.shelt.web.admin.panel.theme.AppTheme
+import dev.meloda.shelt.web.admin.panel.theme.LocalHazeState
+import dev.meloda.shelt.web.admin.panel.theme.LocalPadding
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 import org.jetbrains.compose.resources.painterResource
@@ -24,6 +33,8 @@ import shelt_admin_panel.composeapp.generated.resources.accessible_forward_24px
 import shelt_admin_panel.composeapp.generated.resources.dashboard_2_24px
 import shelt_admin_panel.composeapp.generated.resources.fort_24px
 import shelt_admin_panel.composeapp.generated.resources.forward_to_inbox_24px
+import dev.meloda.shelt.web.admin.panel.screens.dashboard.DashboardScreen
+import dev.meloda.shelt.web.admin.panel.screens.users.UsersScreen
 import shelt_admin_panel.composeapp.generated.resources.settings_24px
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,6 +42,44 @@ import shelt_admin_panel.composeapp.generated.resources.settings_24px
 fun App() {
     LaunchedEffect(true) {
         Napier.base(DebugAntilog())
+    }
+
+    val startDestination = remember { DashboardScreen }
+
+    val graphBuilder: NavGraphBuilder.() -> Unit = remember {
+        {
+            composable<DashboardScreen> {
+                DashboardScreen()
+            }
+            composable<UsersScreen> {
+                UsersScreen()
+            }
+            composable<NodesScreen> {
+                NodesScreen()
+            }
+            composable<InvitesScreen> {
+                InvitesScreen()
+            }
+            composable<SettingsScreen> {
+                SettingsScreen()
+            }
+        }
+    }
+
+    val navigationItems: List<NavigationItem> = remember {
+        listOf(
+            NavigationItem("Dashboard", R.drawable.dashboard_2_24px, DashboardScreen),
+            NavigationItem("Users", R.drawable.accessible_forward_24px, UsersScreen),
+            NavigationItem("Nodes", R.drawable.fort_24px, NodesScreen),
+            NavigationItem("Invites", R.drawable.forward_to_inbox_24px, InvitesScreen),
+            NavigationItem("Settings", R.drawable.settings_24px, SettingsScreen),
+        )
+    }
+
+    val navController = rememberNavController()
+
+    var selectedItemIndex by rememberSaveable {
+        mutableIntStateOf(navigationItems.indexOfFirst { it.route == startDestination })
     }
 
     val api: Api = koinInject()
@@ -53,8 +102,6 @@ fun App() {
     }
 
     AppTheme(themeMode = settings.themeMode) {
-        var route by rememberSaveable { mutableStateOf(Route.DASHBOARD) }
-
         Scaffold(
             topBar = {
                 Column(modifier = Modifier.fillMaxWidth().height(64.dp)) {
@@ -70,71 +117,44 @@ fun App() {
             content = { innerPadding ->
                 Row(Modifier.fillMaxSize().padding(innerPadding)) {
                     NavigationRail(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                        NavigationRailItem(
-                            selected = route == Route.DASHBOARD,
-                            onClick = { route = Route.DASHBOARD },
-                            label = { Text("Dashboard") },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.dashboard_2_24px),
-                                    contentDescription = null
-                                )
-                            }
-                        )
-                        NavigationRailItem(
-                            selected = route == Route.USERS,
-                            onClick = { route = Route.USERS },
-                            label = { Text("Users") },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.accessible_forward_24px),
-                                    contentDescription = null
-                                )
-                            }
-                        )
-                        NavigationRailItem(
-                            selected = route == Route.NODES,
-                            onClick = { route = Route.NODES },
-                            label = { Text("Nodes") },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.fort_24px),
-                                    contentDescription = null
-                                )
-                            }
-                        )
-                        NavigationRailItem(
-                            selected = route == Route.INVITES,
-                            onClick = { route = Route.INVITES },
-                            label = { Text("Invites") },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.forward_to_inbox_24px),
-                                    contentDescription = null
-                                )
-                            }
-                        )
-                        NavigationRailItem(
-                            selected = route == Route.SETTINGS,
-                            onClick = { route = Route.SETTINGS },
-                            label = { Text("Settings") },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.settings_24px),
-                                    contentDescription = null
-                                )
-                            }
-                        )
+                        navigationItems.forEachIndexed { index, item ->
+                            NavigationRailItem(
+                                selected = selectedItemIndex == index,
+                                onClick = {
+                                    if (selectedItemIndex != index) {
+                                        val currentRoute = navigationItems[selectedItemIndex].route
+                                        selectedItemIndex = index
+                                        navController.navigate(item.route) {
+                                            popUpTo(route = currentRoute) {
+                                                inclusive = true
+                                            }
+                                        }
+                                    }
+                                },
+                                label = { Text(text = item.text) },
+                                icon = {
+                                    Icon(
+                                        painter = painterResource(item.iconRes),
+                                        contentDescription = null
+                                    )
+                                }
+                            )
+                        }
                     }
                     VerticalDivider(modifier = Modifier.fillMaxHeight())
 
                     Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                        when (route) {
-                            Route.DASHBOARD -> DashboardScreen()
-                            Route.USERS -> UsersScreen()
-                            Route.NODES -> NodesScreen()
-                            Route.INVITES -> InvitesScreen()
-                            Route.SETTINGS -> SettingsScreen()
+                        CompositionLocalProvider(
+                            LocalHazeState provides null,
+                            LocalPadding provides null
+                        ) {
+                            NavHost(
+                                navController = navController,
+                                startDestination = startDestination,
+                                enterTransition = { fadeIn(animationSpec = tween(0)) },
+                                exitTransition = { fadeOut(animationSpec = tween(0)) },
+                                builder = graphBuilder
+                            )
                         }
                     }
                 }

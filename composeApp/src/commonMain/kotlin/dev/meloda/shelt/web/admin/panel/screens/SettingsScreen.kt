@@ -18,6 +18,10 @@ import dev.meloda.shelt.web.admin.panel.settings.SettingsController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object SettingsScreen
 
 @Composable
 fun SettingsScreen() {

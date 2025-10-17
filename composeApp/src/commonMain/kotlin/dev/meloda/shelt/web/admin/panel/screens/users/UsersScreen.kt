@@ -1,4 +1,4 @@
-package dev.meloda.shelt.web.admin.panel.screens
+package dev.meloda.shelt.web.admin.panel.screens.users
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -19,8 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.meloda.shelt.web.admin.panel.common.Field.Missing.asField
-import dev.meloda.shelt.web.admin.panel.model.dto.UserDto
+import dev.meloda.shelt.web.admin.panel.common.appViewModel
 import dev.meloda.shelt.web.admin.panel.model.dto.UserUpdateDto
 import dev.meloda.shelt.web.admin.panel.model.entity.UserEntity
 import dev.meloda.shelt.web.admin.panel.model.entity.UserStatus
@@ -30,22 +31,25 @@ import dev.meloda.shelt.web.admin.panel.util.Utils.humanReadable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.number
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.*
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import shelt_admin_panel.composeapp.generated.resources.R
 import shelt_admin_panel.composeapp.generated.resources.refresh_24px
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
+@Serializable
+data object UsersScreen
+
 @OptIn(ExperimentalTime::class)
-fun Instant.formatDate(): String {
-    val localDateTime = this.toLocalDateTime(TimeZone.currentSystemDefault())
+fun Instant.formatDate(local: Boolean = false): String {
+    val localDateTime = this.toLocalDateTime(
+        if (local) TimeZone.currentSystemDefault()
+        else TimeZone.UTC
+    )
 
     val date = localDateTime.date
     val day = date.day
@@ -64,30 +68,12 @@ fun Int.preZero(): String {
     return if (this < 10) "0$this" else "$this"
 }
 
-@OptIn(ExperimentalTime::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalTime::class, ExperimentalMaterial3Api::class, InternalComposeApi::class)
 @Composable
-fun UsersScreen() {
+fun UsersScreen(viewModel: UsersViewModel = appViewModel()) {
     val api: Api = koinInject()
     val scope = rememberCoroutineScope()
-    var isLoading by rememberSaveable { mutableStateOf(false) }
-    var error by rememberSaveable { mutableStateOf<String?>(null) }
-    var users by rememberSaveable { mutableStateOf<List<UserEntity>>(emptyList()) }
-
-    val loadLambda: suspend () -> Unit by rememberUpdatedState {
-        isLoading = true
-        error = try {
-            users = api.getUsers().getOrThrow().sortedBy(UserDto::title).map(UserDto::mapToEntity)
-            null
-        } catch (e: Throwable) {
-            e.message ?: "Failed to load users"
-        } finally {
-            isLoading = false
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        loadLambda.invoke()
-    }
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -110,8 +96,8 @@ fun UsersScreen() {
                 modifier = Modifier.wrapContentSize(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AnimatedVisibility(!isLoading) {
-                    IconButton(onClick = { scope.launch { loadLambda.invoke() } }) {
+                AnimatedVisibility(!state.isLoading) {
+                    IconButton(onClick = { viewModel.onRefreshButtonClicked() }) {
                         Icon(
                             painter = painterResource(R.drawable.refresh_24px),
                             contentDescription = null
@@ -119,7 +105,7 @@ fun UsersScreen() {
                     }
                 }
 
-                AnimatedVisibility(isLoading) {
+                AnimatedVisibility(state.isLoading) {
                     Box(
                         modifier = Modifier.size(48.dp),
                         contentAlignment = Alignment.Center
@@ -133,16 +119,16 @@ fun UsersScreen() {
             }
         }
 
-        LaunchedEffect(error) {
-            if (error != null) {
+        LaunchedEffect(state.error) {
+            if (state.error != null) {
                 delay(5.seconds)
-                error = null
+                viewModel.onConsumeError()
             }
         }
-        AnimatedVisibility(visible = error != null) {
+        AnimatedVisibility(visible = state.error != null) {
             AssistChip(
-                onClick = { error = null },
-                label = { Text("Error: $error") }
+                onClick = { viewModel.onConsumeError() },
+                label = { Text("Error: ${state.error}") }
             )
         }
 
@@ -155,7 +141,7 @@ fun UsersScreen() {
                 user.title,
                 user.telegramId?.toString(),
                 user.status.name,
-                user.expiredAt?.toString(),
+                user.expiredAt?.formatDate(true),
                 user.totalTraffic?.toString(),
                 user.upload.humanReadable(),
                 user.download.humanReadable()
@@ -163,7 +149,7 @@ fun UsersScreen() {
         }
 
         ElevatedCard {
-            if (users.isEmpty() && !isLoading && error == null) {
+            if (state.users.isEmpty() && !state.isLoading && state.error == null) {
                 Text("No users yet.")
             } else {
                 LazyColumn(
@@ -189,14 +175,14 @@ fun UsersScreen() {
                     }
 
                     item {
-                        AnimatedVisibility(users.isNotEmpty()) {
+                        AnimatedVisibility(state.users.isNotEmpty()) {
                             HorizontalDivider(thickness = 2.dp)
                             Spacer(modifier = Modifier.height(6.dp))
                         }
                     }
 
                     itemsIndexed(
-                        items = users,
+                        items = state.users,
                         key = { _, user -> user.id }
                     ) { index, user ->
                         Row(
@@ -231,8 +217,11 @@ fun UsersScreen() {
                                     mutableStateOf(user.status.name)
                                 }
 
-                                var userExpiredAt by rememberSaveable(user.expiredAt) {
-                                    mutableStateOf(user.expiredAt?.formatDate())
+                                var userExpiredAtText by rememberSaveable {
+                                    mutableStateOf(user.expiredAt?.formatDate(true))
+                                }
+                                var userExpiredAt by rememberSaveable {
+                                    mutableStateOf(user.expiredAt)
                                 }
 
                                 var userTotal by rememberSaveable(user.totalTraffic) {
@@ -270,21 +259,13 @@ fun UsersScreen() {
                                                 val updateModel = UserUpdateDto(
                                                     title = userTitle.asField(user.title),
                                                     status = UserStatus.valueOf(userStatus).asField(user.status),
-                                                    expiredAt = userExpiredAt
-                                                        ?.let {
-                                                            val dateTime = it.split(" ")
-                                                            val (day, month, year) = dateTime[0].split(".").map{it.toInt()}
-                                                            val (hour, minute, second) = dateTime[1].split(":").map{it.toInt()}
-
-                                                            "$year-${month.preZero()}-${day.preZero()}T${hour.preZero()}:${minute.preZero()}:${second.preZero()}Z"
-                                                        }
-                                                        ?.let(Instant::parse)
-                                                        .asField(user.expiredAt),
+                                                    expiredAt = userExpiredAt.asField(user.expiredAt),
                                                     totalTraffic = userTotal.asField(user.totalTraffic),
                                                     download = userDownload.asField(user.download),
                                                     upload = userUpload.asField(user.upload)
                                                 )
 
+                                                // TODO: 17-Oct-25, Danil Nikolaev: move to VM
                                                 api.updateUser(
                                                     user.id,
                                                     updateModel
@@ -365,15 +346,15 @@ fun UsersScreen() {
 
                                         OutlinedTextField(
                                             modifier = Modifier.fillMaxWidth(),
-                                            value = userExpiredAt.orEmpty(),
-                                            onValueChange = { userExpiredAt = it.trim() },
+                                            value = userExpiredAtText.orEmpty(),
+                                            onValueChange = {},
                                             label = { Text(text = "Expired at") },
                                             singleLine = true,
                                             readOnly = true,
                                             trailingIcon = {
                                                 Row {
                                                     AnimatedVisibility(
-                                                        userExpiredAt?.trim().orEmpty().isNotEmpty()
+                                                        userExpiredAtText?.trim().orEmpty().isNotEmpty()
                                                     ) {
                                                         IconButton(onClick = { userExpiredAt = null }) {
                                                             Icon(
@@ -413,11 +394,24 @@ fun UsersScreen() {
                                                 onDismissRequest = { showDatePickerDialog = false },
                                                 confirmText = "Set",
                                                 confirmAction = {
-                                                    userExpiredAt = datePickerState.selectedDateMillis
+                                                    val date = datePickerState.selectedDateMillis
                                                         ?.let(Instant::fromEpochMilliseconds)
-                                                        ?.plus(timePickerState.hour.hours)
-                                                        ?.plus(timePickerState.minute.minutes)
-                                                        ?.formatDate()
+                                                        ?.toLocalDateTime(TimeZone.UTC)
+                                                        ?.date
+
+                                                    val localZone = TimeZone.currentSystemDefault()
+                                                    val instant = date
+                                                        ?.atStartOfDayIn(localZone)
+                                                        ?.plus(
+                                                            DateTimePeriod(
+                                                                hours = timePickerState.hour,
+                                                                minutes = timePickerState.minute
+                                                            ),
+                                                            localZone
+                                                        )
+
+                                                    userExpiredAt = instant
+                                                    userExpiredAtText = userExpiredAt?.formatDate(true)
 
                                                     showDatePickerDialog = false
                                                 },
@@ -470,7 +464,7 @@ fun UsersScreen() {
 
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        if (index != users.lastIndex) {
+                        if (index != state.users.lastIndex) {
                             HorizontalDivider()
                         }
                     }

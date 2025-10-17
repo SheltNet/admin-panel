@@ -26,7 +26,7 @@ kotlin {
 
     jvm()
 
-    js {
+    /*js {
         browser()
         binaries.executable()
     }
@@ -35,15 +35,16 @@ kotlin {
     wasmJs {
         browser()
         binaries.executable()
-    }
+    }*/
 
     sourceSets {
         commonMain.dependencies {
             implementation(compose.runtime)
             implementation(compose.foundation)
-            implementation(compose.material3)
             implementation(compose.materialIconsExtended)
             implementation(compose.components.resources)
+            implementation(compose.components.uiToolingPreview)
+            implementation(libs.compose.material3)
             implementation(libs.androidx.navigation.compose)
             implementation(libs.coil)
             implementation(libs.coil.network.ktor)
@@ -63,6 +64,8 @@ kotlin {
             implementation(libs.kstore)
             implementation(libs.napier)
             implementation(libs.kotlinx.datetime)
+
+            implementation("io.github.theapache64:rebugger:1.0.1")
         }
 
         commonTest.dependencies {
@@ -89,7 +92,7 @@ kotlin {
             implementation(libs.appdirs)
         }
 
-        wasmJsMain.dependencies {
+        webMain.dependencies {
             implementation(libs.kstore.storage)
             implementation(libs.ktor.client.js)
         }

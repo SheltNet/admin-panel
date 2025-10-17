@@ -32,6 +32,10 @@ import shelt_admin_panel.composeapp.generated.resources.refresh_24px
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object InvitesScreen
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
 @Composable
