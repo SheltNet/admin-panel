@@ -123,7 +123,7 @@ compose.desktop {
             )
 
             windows {
-                console = true
+                console = false
                 upgradeUuid = "3d0aa14a-7217-4daa-8f78-6be3f47b34eb"
 
                 perUserInstall = true
