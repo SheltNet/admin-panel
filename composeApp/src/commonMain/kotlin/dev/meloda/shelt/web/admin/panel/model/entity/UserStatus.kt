@@ -5,4 +5,5 @@ enum class UserStatus {
     ACTIVE,
     EXPIRED,
     DISABLED,
+    EXHAUSTED
 }
