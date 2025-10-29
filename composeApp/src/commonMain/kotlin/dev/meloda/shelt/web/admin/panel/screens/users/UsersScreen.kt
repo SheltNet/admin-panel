@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Clear
@@ -191,10 +192,9 @@ fun UsersScreen(viewModel: UsersViewModel = appViewModel()) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             values(user).forEach { value ->
-                                Text(
-                                    text = value ?: "—",
-                                    modifier = Modifier.weight(1f)
-                                )
+                                SelectionContainer(modifier = Modifier.weight(1f)) {
+                                    Text(text = value ?: "—")
+                                }
                             }
 
                             var showEditDialog by rememberSaveable {
