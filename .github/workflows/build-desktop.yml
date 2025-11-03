@@ -44,7 +44,7 @@ jobs:
         run: ./gradlew :$APP_MODULE:packageDistributionForCurrentOS --stacktrace
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: desktop-${{ matrix.os }}-${{ github.sha }}
           path: ${{ env.APP_MODULE }}/build/compose/binaries/**/*
