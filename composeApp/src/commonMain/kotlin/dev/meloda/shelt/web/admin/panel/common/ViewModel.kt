@@ -2,7 +2,7 @@ package dev.meloda.shelt.web.admin.panel.common
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.InternalComposeApi
-import androidx.compose.ui.platform.findComposeDefaultViewModelStoreOwner
+import androidx.compose.runtime.compositionLocalOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.CreationExtras
@@ -18,7 +18,8 @@ import org.koin.viewmodel.defaultExtras
 @Composable
 inline fun <reified T : ViewModel> appViewModel(
     qualifier: Qualifier? = null,
-    viewModelStoreOwner: ViewModelStoreOwner = findComposeDefaultViewModelStoreOwner() ?: error("No ViewModelStoreOwner was provided via LocalViewModelStoreOwner"),
+    viewModelStoreOwner: ViewModelStoreOwner = getAppLevelViewModelStoreOwner()
+        ?: error("No ViewModelStoreOwner was provided via LocalViewModelStoreOwner"),
     key: String? = null,
     extras: CreationExtras = defaultExtras(viewModelStoreOwner),
     scope: Scope = currentKoinScope(),
@@ -33,3 +34,8 @@ inline fun <reified T : ViewModel> appViewModel(
         parameters = parameters,
     )
 }
+
+@Composable
+expect fun getAppLevelViewModelStoreOwner(): ViewModelStoreOwner?
+
+val LocalRootViewModelStoreOwner = compositionLocalOf<ViewModelStoreOwner?> { null }
