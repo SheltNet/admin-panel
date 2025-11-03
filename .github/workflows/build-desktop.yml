@@ -21,16 +21,16 @@ jobs:
     env:
       APP_MODULE: composeApp
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Setup Gradle caching
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v5
 
       - name: (Win) Install WiX for jpackage
         if: runner.os == 'Windows'
@@ -44,7 +44,7 @@ jobs:
         run: ./gradlew :$APP_MODULE:packageDistributionForCurrentOS --stacktrace
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: desktop-${{ matrix.os }}-${{ github.sha }}
           path: ${{ env.APP_MODULE }}/build/compose/binaries/**/*

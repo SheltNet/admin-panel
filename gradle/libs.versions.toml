@@ -1,6 +1,6 @@
 [versions]
-kotlin = "2.2.20"
-compose = "1.10.0-alpha02"
+kotlin = "2.2.21"
+compose = "1.10.0-alpha03"
 compose-hot-reload = "1.0.0-rc02"
 agp = "8.12.3"
 androidx-lifecycle = "2.9.5"
