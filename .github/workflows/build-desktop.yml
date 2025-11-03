@@ -41,7 +41,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build desktop distributables
-        run: ./gradlew :$APP_MODULE:packageReleaseDistributionForCurrentOS --stacktrace
+        run: ./gradlew :$APP_MODULE:packageDistributionForCurrentOS --stacktrace
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
