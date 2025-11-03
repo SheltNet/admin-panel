@@ -36,7 +36,7 @@ jobs:
       - name: Build APK/AAB
         run: |
           chmod +x ./gradlew
-          ./gradlew :$ANDROID_APP_MODULE:assembleRelease :$ANDROID_APP_MODULE:bundleRelease --stacktrace
+          ./gradlew :$APP_MODULE:assembleRelease :$APP_MODULE:bundleRelease --stacktrace
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
