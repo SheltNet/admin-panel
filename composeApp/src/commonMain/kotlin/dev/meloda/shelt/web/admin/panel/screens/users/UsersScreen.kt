@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.meloda.shelt.web.admin.panel.common.Field.Missing.asField
 import dev.meloda.shelt.web.admin.panel.common.appViewModel
+import dev.meloda.shelt.web.admin.panel.ext.formatDate
 import dev.meloda.shelt.web.admin.panel.model.dto.UserUpdateDto
 import dev.meloda.shelt.web.admin.panel.model.entity.UserEntity
 import dev.meloda.shelt.web.admin.panel.model.entity.UserStatus
@@ -44,30 +45,6 @@ import kotlin.time.Instant
 
 @Serializable
 data object UsersScreen
-
-@OptIn(ExperimentalTime::class)
-fun Instant.formatDate(local: Boolean = false): String {
-    val localDateTime = this.toLocalDateTime(
-        if (local) TimeZone.currentSystemDefault()
-        else TimeZone.UTC
-    )
-
-    val date = localDateTime.date
-    val day = date.day
-    val month = date.month.number
-    val year = date.year
-
-    val time = localDateTime.time
-    val hour = time.hour
-    val minute = time.minute
-    val second = time.second
-
-    return "${day.preZero()}.${month.preZero()}.${year} ${hour.preZero()}:${minute.preZero()}:${second.preZero()}"
-}
-
-fun Int.preZero(): String {
-    return if (this < 10) "0$this" else "$this"
-}
 
 @OptIn(ExperimentalTime::class, ExperimentalMaterial3Api::class, InternalComposeApi::class)
 @Composable

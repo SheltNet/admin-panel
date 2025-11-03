@@ -26,7 +26,9 @@ class UsersViewModel(
             error = try {
                 _state.setValue { old -> old.copy(isLoading = true) }
 
-                val users = api.getUsers().getOrThrow().sortedBy(UserDto::title).map(UserDto::mapToEntity)
+                val users = api.getUsers().getOrThrow()
+                    .map(UserDto::mapToEntity)
+                    .sortedBy { it.title?.lowercase() }
                 _state.setValue { old -> old.copy(users = users) }
                 null
             } catch (e: Exception) {
