@@ -107,9 +107,10 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(
-                TargetFormat.Dmg, TargetFormat.Pkg,
-                TargetFormat.Msi, TargetFormat.Exe,
-                TargetFormat.Deb, TargetFormat.Rpm
+                TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb
+//                TargetFormat.Dmg, TargetFormat.Pkg,
+//                TargetFormat.Msi, TargetFormat.Exe,
+//                TargetFormat.Deb, TargetFormat.Rpm
             )
             packageName = "dev.meloda.shelt.web.admin.panel"
             packageVersion = "1.0.15"
