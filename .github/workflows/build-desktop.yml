@@ -45,5 +45,5 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: desktop-${{ matrix.os }}-${{ github.sha }}
-          path: ${{ env.APP_MODULE }}/build/compose/binaries/**/*
+          path: composeApp/build/compose/binaries/**/*
           if-no-files-found: warn
