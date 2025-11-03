@@ -13,8 +13,6 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
-    env:
-      APP_MODULE: composeApp
     steps:
       - uses: actions/checkout@v5
 
@@ -36,13 +34,13 @@ jobs:
       - name: Build APK/AAB
         run: |
           chmod +x ./gradlew
-          ./gradlew :$APP_MODULE:assembleRelease :$APP_MODULE:bundleRelease --stacktrace
+          ./gradlew assembleRelease bundleRelease --stacktrace
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v5
         with:
           name: android-${{ github.sha }}
           path: |
-            ${{ env.ANDROID_APP_MODULE }}/build/outputs/apk/release/*.apk
-            ${{ env.ANDROID_APP_MODULE }}/build/outputs/bundle/release/*.aab
+            composeApp/build/outputs/apk/release/*.apk
+            composeApp/build/outputs/bundle/release/*.aab
           if-no-files-found: warn
