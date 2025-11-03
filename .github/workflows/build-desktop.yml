@@ -1,0 +1,51 @@
+name: Build Desktop (KMP)
+
+on:
+  push:
+    branches-ignore: [ 'dependabot/**' ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14, windows-latest]
+    env:
+      APP_MODULE: composeApp
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle caching
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: (Win) Install WiX for jpackage
+        if: runner.os == 'Windows'
+        run: choco install wixtoolset -y
+
+      - name: Make Gradle executable (Unix)
+        if: runner.os != 'Windows'
+        run: chmod +x ./gradlew
+
+      - name: Build desktop distributables
+        run: ./gradlew :$APP_MODULE:packageReleaseDistributionForCurrentOS --stacktrace
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}-${{ github.sha }}
+          path: ${{ env.APP_MODULE }}/build/compose/binaries/**/*
+          if-no-files-found: warn

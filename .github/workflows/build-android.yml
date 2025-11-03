@@ -1,0 +1,48 @@
+name: Build Android (KMP)
+
+on:
+  push:
+    branches-ignore: [ 'dependabot/**' ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      APP_MODULE: composeApp
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle caching
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Accept licenses
+        run: yes | sdkmanager --licenses
+
+      - name: Build APK/AAB
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :$ANDROID_APP_MODULE:assembleRelease :$ANDROID_APP_MODULE:bundleRelease --stacktrace
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ github.sha }}
+          path: |
+            ${{ env.ANDROID_APP_MODULE }}/build/outputs/apk/release/*.apk
+            ${{ env.ANDROID_APP_MODULE }}/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
