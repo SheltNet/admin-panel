@@ -2,6 +2,7 @@ package dev.meloda.shelt.web.admin.panel.screens.users
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -135,24 +136,24 @@ fun UsersScreen(viewModel: UsersViewModel = appViewModel()) {
                         .padding(horizontal = 12.dp)
                         .fillMaxWidth()
                 ) {
-                    item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().height(48.dp).animateContentSize(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            titles.forEach { title ->
-                                Text(
-                                    text = title,
-                                    modifier = Modifier.weight(1f),
-                                    fontWeight = FontWeight.Medium
-                                )
+                    stickyHeader {
+                        Column(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().height(48.dp).animateContentSize(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                titles.forEach { title ->
+                                    Text(
+                                        text = title,
+                                        modifier = Modifier.weight(1f),
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(52.dp))
                             }
-                            Spacer(modifier = Modifier.width(52.dp))
                         }
-                    }
 
-                    item {
                         AnimatedVisibility(state.users.isNotEmpty()) {
                             HorizontalDivider(thickness = 2.dp)
                             Spacer(modifier = Modifier.height(6.dp))

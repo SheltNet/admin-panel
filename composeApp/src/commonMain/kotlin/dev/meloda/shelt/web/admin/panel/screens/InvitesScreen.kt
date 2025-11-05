@@ -192,7 +192,11 @@ fun InvitesScreen() {
             if (invites.isEmpty() && !isLoading && error == null) {
                 Text(text = "No invites yet.")
             } else {
-                LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                LazyColumn(
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp)
+                        .fillMaxWidth()
+                ) {
                     stickyHeader {
                         Column(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                             Row(
