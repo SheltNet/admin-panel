@@ -2,6 +2,8 @@ package dev.meloda.shelt.web.admin.panel.model.dto
 
 import dev.meloda.shelt.web.admin.panel.common.Field
 import dev.meloda.shelt.web.admin.panel.model.entity.UserStatus
+import kotlin.reflect.KProperty1
+import kotlin.reflect.full.declaredMemberProperties
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -13,4 +15,15 @@ data class UserUpdateDto(
     val totalTraffic: Field<Long> = Field.Missing,
     val download: Field<Long> = Field.Missing,
     val upload: Field<Long> = Field.Missing,
-)
+) {
+
+    fun anyUpdate(): Boolean {
+        val props = this::class.declaredMemberProperties.any { property ->
+            @Suppress("UNCHECKED_CAST")
+            val kp1 = (property as? KProperty1<UserUpdateDto, Field<*>>)
+            kp1?.get(this)?.exists() == true
+        }
+
+        return props
+    }
+}

@@ -29,3 +29,9 @@ data class UserDto(
         upload = upload
     )
 }
+
+@Serializable
+data class UserWithNodeIdsDto(
+    val user: UserDto,
+    val nodeIds: List<String>,
+)

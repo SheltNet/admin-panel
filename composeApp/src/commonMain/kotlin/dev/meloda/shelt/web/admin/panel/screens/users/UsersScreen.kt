@@ -25,6 +25,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.meloda.shelt.web.admin.panel.common.Field.Missing.asField
 import dev.meloda.shelt.web.admin.panel.common.appViewModel
 import dev.meloda.shelt.web.admin.panel.ext.formatDate
+import dev.meloda.shelt.web.admin.panel.model.NodeLocation
+import dev.meloda.shelt.web.admin.panel.model.dto.NodeDto
 import dev.meloda.shelt.web.admin.panel.model.dto.UserUpdateDto
 import dev.meloda.shelt.web.admin.panel.model.entity.UserEntity
 import dev.meloda.shelt.web.admin.panel.model.entity.UserStatus
@@ -164,6 +166,16 @@ fun UsersScreen(viewModel: UsersViewModel = appViewModel()) {
                         items = state.users,
                         key = { _, user -> user.id }
                     ) { index, user ->
+                        val defSelectedNodes = remember(user) {
+                            viewModel.usersNodesMap[user.id].orEmpty()
+                        }
+
+                        var selectedNodes by remember(defSelectedNodes) {
+                            mutableStateOf(listOf(*defSelectedNodes.toTypedArray()))
+                        }
+
+                        val nodes = viewModel.nodes.toList().sortedBy(NodeDto::name)
+
                         Row(
                             modifier = Modifier.fillMaxWidth().height(48.dp).animateContentSize(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -207,11 +219,11 @@ fun UsersScreen(viewModel: UsersViewModel = appViewModel()) {
                                 }
 
                                 var userUpload by rememberSaveable(user.upload) {
-                                    mutableStateOf(user.upload)
+                                    mutableLongStateOf(user.upload)
                                 }
 
                                 var userDownload by rememberSaveable(user.download) {
-                                    mutableStateOf(user.download)
+                                    mutableLongStateOf(user.download)
                                 }
 
                                 var localTitle by rememberSaveable(user.title) {
@@ -243,11 +255,18 @@ fun UsersScreen(viewModel: UsersViewModel = appViewModel()) {
                                                     upload = userUpload.asField(user.upload)
                                                 )
 
-                                                // TODO: 17-Oct-25, Danil Nikolaev: move to VM
-                                                api.updateUser(
-                                                    user.id,
-                                                    updateModel
-                                                ).getOrThrow()
+                                                if (updateModel.anyUpdate()) {
+                                                    // TODO: 17-Oct-25, Danil Nikolaev: move to VM
+                                                    api.updateUser(
+                                                        id = user.id,
+                                                        dto = updateModel
+                                                    ).getOrThrow()
+                                                }
+
+                                                val oldUserNodeIds = viewModel.usersNodesMap[user.id].orEmpty()
+                                                if (oldUserNodeIds != selectedNodes) {
+                                                    api.setUserNodes(user.id, selectedNodes)
+                                                }
 
                                                 showEditDialog = null
                                             } catch (e: Exception) {
@@ -265,7 +284,7 @@ fun UsersScreen(viewModel: UsersViewModel = appViewModel()) {
                                             .fillMaxWidth()
                                             .padding(horizontal = 16.dp)
                                             .padding(bottom = 8.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
+//                                        horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         OutlinedTextField(
@@ -435,6 +454,50 @@ fun UsersScreen(viewModel: UsersViewModel = appViewModel()) {
                                             label = { Text(text = "Download") },
                                             singleLine = true
                                         )
+
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(text = "Nodes", style = MaterialTheme.typography.titleMedium)
+
+                                            Row {
+                                                TextButton(onClick = { selectedNodes = emptyList() }) {
+                                                    Text(text = "Clear")
+                                                }
+
+                                                TextButton(
+                                                    onClick = {
+                                                        selectedNodes = viewModel.nodes.map(NodeDto::id).toList()
+                                                    }
+                                                ) {
+                                                    Text(text = "Add all")
+                                                }
+                                            }
+                                        }
+
+                                        FlowRow(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            nodes.forEach { node ->
+                                                FilterChip(
+                                                    selected = selectedNodes.contains(node.id),
+                                                    label = { Text(text = "${NodeLocation.valueOf(node.location).flag} ${node.name}") },
+                                                    onClick = {
+                                                        selectedNodes = selectedNodes.toMutableList().also {
+                                                            if (it.contains(node.id)) {
+                                                                it.remove(node.id)
+                                                            } else {
+                                                                it.add(node.id)
+                                                            }
+                                                        }.toList()
+                                                    }
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }

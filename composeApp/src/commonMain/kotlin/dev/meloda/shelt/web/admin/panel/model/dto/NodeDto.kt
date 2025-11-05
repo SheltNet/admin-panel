@@ -9,4 +9,5 @@ data class NodeDto(
     val url: String? = null,
     val status: String? = null,
     val updatedAt: String? = null,
+    val location: String
 )

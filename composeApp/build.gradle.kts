@@ -1,5 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-//import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -23,19 +23,21 @@ kotlin {
 
     jvm()
 
-//    js {
-//        browser()
-//        binaries.executable()
-//    }
-//
-//    @OptIn(ExperimentalWasmDsl::class)
-//    wasmJs {
-//        browser()
-//        binaries.executable()
-//    }
+    js {
+        browser()
+        binaries.executable()
+    }
+
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
+        binaries.executable()
+    }
 
     sourceSets {
         commonMain.dependencies {
+            implementation(kotlin("reflect"))
+
             implementation(libs.bundles.compose)
 
             implementation(libs.coil)
@@ -83,10 +85,10 @@ kotlin {
             implementation(libs.rebugger)
         }
 
-//        webMain.dependencies {
-//            implementation(libs.kstore.storage)
-//            implementation(libs.ktor.client.js)
-//        }
+        webMain.dependencies {
+            implementation(libs.kstore.storage)
+            implementation(libs.ktor.client.js)
+        }
     }
 }
 
