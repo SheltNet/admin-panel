@@ -1,14 +1,11 @@
-import org.jetbrains.compose.ExperimentalComposeLibrary
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
 
 plugins {
     alias(libs.plugins.multiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose)
-    alias(libs.plugins.compose.hot.reload)
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlinx.serialization)
 }
@@ -26,7 +23,7 @@ kotlin {
 
     jvm()
 
-    /*js {
+    js {
         browser()
         binaries.executable()
     }
@@ -35,16 +32,12 @@ kotlin {
     wasmJs {
         browser()
         binaries.executable()
-    }*/
+    }
 
     sourceSets {
         commonMain.dependencies {
-            implementation(compose.runtime)
-            implementation(compose.foundation)
-            implementation(compose.materialIconsExtended)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
-            implementation(libs.compose.material3)
+            implementation(libs.bundles.compose)
+
             implementation(libs.androidx.navigation.compose)
             implementation(libs.coil)
             implementation(libs.coil.network.ktor)
@@ -56,40 +49,41 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
-            implementation(libs.androidx.lifecycle.viewmodel)
-            implementation(libs.androidx.lifecycle.viewmodel.compose)
-            implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.haze)
             implementation(libs.haze.materials)
             implementation(libs.kstore)
             implementation(libs.napier)
             implementation(libs.kotlinx.datetime)
-
-            implementation("io.github.theapache64:rebugger:1.0.1")
         }
 
         commonTest.dependencies {
             implementation(kotlin("test"))
-            @OptIn(ExperimentalComposeLibrary::class)
-            implementation(compose.uiTest)
+            implementation(libs.compose.ui.test)
             implementation(libs.kotlinx.coroutines.test)
         }
 
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
+            implementation(libs.compose.material3.windowsize)
+
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.appdirs)
             implementation(libs.kstore.file)
+            implementation(libs.rebugger)
         }
 
         androidMain.dependencies {
-            implementation(compose.uiTooling)
             implementation(libs.androidx.activity.compose)
+
+            implementation(libs.compose.ui.tooling)
+            implementation(libs.compose.material3.windowsize)
+
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.kstore.file)
             implementation(libs.appdirs)
+            implementation(libs.rebugger)
         }
 
         webMain.dependencies {
@@ -107,10 +101,9 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(
-                TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb
-//                TargetFormat.Dmg, TargetFormat.Pkg,
-//                TargetFormat.Msi, TargetFormat.Exe,
-//                TargetFormat.Deb, TargetFormat.Rpm
+                TargetFormat.Dmg, TargetFormat.Pkg,
+                TargetFormat.Msi, TargetFormat.Exe,
+                TargetFormat.Deb, TargetFormat.Rpm
             )
             packageName = "dev.meloda.shelt.web.admin.panel"
             packageVersion = "1.0.15"
