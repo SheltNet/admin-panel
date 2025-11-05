@@ -6,7 +6,5 @@ import java.awt.datatransfer.StringSelection
 
 @OptIn(ExperimentalComposeUiApi::class)
 actual fun String.asClipEntry(): ClipEntry {
-//    return ClipEntry(StringSelection(this))
-    // TODO: 05-Nov-25, Danil Nikolaev: fix
-    return ClipEntry()
+    return ClipEntry(StringSelection(this))
 }

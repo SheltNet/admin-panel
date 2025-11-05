@@ -38,7 +38,6 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.bundles.compose)
 
-            implementation(libs.androidx.navigation.compose)
             implementation(libs.coil)
             implementation(libs.coil.network.ktor)
             implementation(libs.kotlinx.coroutines.core)
@@ -64,7 +63,6 @@ kotlin {
 
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
-            implementation(libs.compose.material3.windowsize)
 
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
@@ -77,7 +75,6 @@ kotlin {
             implementation(libs.androidx.activity.compose)
 
             implementation(libs.compose.ui.tooling)
-            implementation(libs.compose.material3.windowsize)
 
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.ktor.client.okhttp)
