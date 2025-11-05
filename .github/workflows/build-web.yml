@@ -1,4 +1,4 @@
-name: Build Wasm
+name: Build Wasm (KMP)
 
 on:
   push:
