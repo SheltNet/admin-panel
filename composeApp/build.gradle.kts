@@ -14,6 +14,8 @@ compose.resources {
     nameOfResClass = "R"
 }
 
+val includeWeb = providers.gradleProperty("include_web").getOrElse("true").toBoolean()
+
 kotlin {
     androidTarget {
         compilerOptions {
@@ -23,15 +25,17 @@ kotlin {
 
     jvm()
 
-    js {
-        browser()
-        binaries.executable()
-    }
+    if (includeWeb) {
+        js {
+            browser()
+            binaries.executable()
+        }
 
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-        binaries.executable()
+        @OptIn(ExperimentalWasmDsl::class)
+        wasmJs {
+            browser()
+            binaries.executable()
+        }
     }
 
     sourceSets {
@@ -85,9 +89,11 @@ kotlin {
             implementation(libs.rebugger)
         }
 
-        webMain.dependencies {
-            implementation(libs.kstore.storage)
-            implementation(libs.ktor.client.js)
+        if (includeWeb) {
+            webMain.dependencies {
+                implementation(libs.kstore.storage)
+                implementation(libs.ktor.client.js)
+            }
         }
     }
 }
