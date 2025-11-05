@@ -34,7 +34,7 @@ class UsersViewModel(
             } catch (e: Exception) {
                 e.printStackTrace()
 
-                val errorMessage = e.localizedMessage
+                val errorMessage = e.message
                 errorMessage
             } finally {
                 _state.setValue { old -> old.copy(isLoading = false, error = error) }

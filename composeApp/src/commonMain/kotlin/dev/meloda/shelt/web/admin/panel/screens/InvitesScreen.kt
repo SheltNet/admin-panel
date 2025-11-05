@@ -16,14 +16,14 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.meloda.shelt.web.admin.panel.ext.asClipEntry
-import dev.meloda.shelt.web.admin.panel.network.Api
 import dev.meloda.shelt.web.admin.panel.model.dto.InviteDto
+import dev.meloda.shelt.web.admin.panel.network.Api
 import dev.meloda.shelt.web.admin.panel.ui.ActionInvokeDismiss
 import dev.meloda.shelt.web.admin.panel.ui.MaterialDialog
 import io.github.aakira.napier.Napier
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import shelt_admin_panel.composeapp.generated.resources.R
@@ -32,7 +32,6 @@ import shelt_admin_panel.composeapp.generated.resources.refresh_24px
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
-import kotlinx.serialization.Serializable
 
 @Serializable
 data object InvitesScreen
@@ -277,7 +276,7 @@ fun InvitesScreen() {
             confirmAction = {
                 // TODO: 02-Oct-25, Danil Nikolaev: validate
                 showCreateAlert = false
-                scope.launch(Dispatchers.Default) { createInviteLambda.invoke() }
+                scope.launch { createInviteLambda.invoke() }
             },
             cancelText = "Cancel",
             actionInvokeDismiss = ActionInvokeDismiss.IfNoAction

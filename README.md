@@ -36,7 +36,7 @@ Run desktop UI tests:
 ./gradlew :composeApp:jvmTest
 ```
 
-### WASM
+### Web
 
 Run dev wasm
 
@@ -44,18 +44,38 @@ Run dev wasm
 ./gradlew composeApp:wasmJsBrowserDevelopmentRun
 ```
 
-Run tests
+Run dev js
+
+```bash
+./gradlew composeApp:jsBrowserDevelopmentRun
+```
+
+Run wasm tests
 
 ```bash
 ./gradlew :composeApp:wasmJsBrowserTest
 ```
 
+Run js tests
+
+```bash
+./gradlew :composeApp:jsBrowserTest
+```
+
 It will start a dev server and open the app.  
 For production build:
 
+Run wasm production
+
 ```bash
-./gradlew wasmJsBrowserDistribution
+./gradlew :composeApp:wasmJsBrowserDistribution
 # output: build/dist/wasmJs/productionExecutable
+```
+
+Run js production
+
+```bash
+./gradlew :composeApp:jsBrowserDistribution
 ```
 
 ## Configure
