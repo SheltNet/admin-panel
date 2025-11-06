@@ -43,7 +43,7 @@ fun UsersEditNodesDialog(
         when (editState.editKind) {
             EditKind.ADD -> {
                 val duplicates = allUsedNodes.groupBy { it }
-                    .filter { it.value.size > 1 }
+                    .filter { it.value.size == userIds.size }
                     .keys
 
                 updateEditState(editState.copy(selectedNodes = emptyList()))
@@ -60,7 +60,7 @@ fun UsersEditNodesDialog(
 
             EditKind.REPLACE -> {
                 val duplicates = allUsedNodes.groupBy { it }
-                    .filter { it.value.size > 1 }
+                    .filter { it.value.size == userIds.size }
                     .keys
 
                 updateEditState(editState.copy(selectedNodes = nodes.filter { it.id in duplicates }.map { it.id }))
