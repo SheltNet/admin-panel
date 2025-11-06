@@ -1,7 +1,7 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.util.Properties
+import java.util.*
 
 plugins {
     alias(libs.plugins.multiplatform)
@@ -15,7 +15,13 @@ compose.resources {
     nameOfResClass = "R"
 }
 
-val includeWeb = providers.gradleProperty("include_web").getOrElse("true").toBoolean()
+val properties = Properties()
+val localPropertiesFile = file("$rootDir/local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().let(properties::load)
+}
+
+val includeWeb = properties.getProperty("include_web", "true").toBoolean()
 
 kotlin {
     androidTarget {
