@@ -40,8 +40,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(kotlin("reflect"))
-
             implementation(libs.bundles.compose)
 
             implementation(libs.coil)
