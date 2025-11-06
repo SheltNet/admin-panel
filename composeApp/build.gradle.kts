@@ -26,16 +26,10 @@ kotlin {
     jvm()
 
     if (includeWeb) {
-        js {
-            browser()
-            binaries.executable()
-        }
+        js { browser() }
 
         @OptIn(ExperimentalWasmDsl::class)
-        wasmJs {
-            browser()
-            binaries.executable()
-        }
+        wasmJs { browser() }
     }
 
     sourceSets {
@@ -100,38 +94,22 @@ compose.desktop {
     application {
         mainClass = "dev.meloda.shelt.web.admin.panel.MainKt"
 
-        jvmArgs("-Djna.nosys=true")
-
         nativeDistributions {
-            targetFormats(
-                TargetFormat.Dmg, TargetFormat.Pkg,
-                TargetFormat.Msi, TargetFormat.Exe,
-                TargetFormat.Deb, TargetFormat.Rpm
-            )
-            packageName = "dev.meloda.shelt.web.admin.panel"
-            packageVersion = "1.0.16"
-
-            modules(
-                "java.se",
-                "jdk.unsupported",
-                "jdk.crypto.ec",
-                "jdk.charsets",
-                "jdk.localedata"
-            )
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            packageName = "Admin Panel"
+            packageVersion = "1.0.17"
 
             windows {
-                console = false
-                upgradeUuid = "3d0aa14a-7217-4daa-8f78-6be3f47b34eb"
-
-                perUserInstall = true
                 shortcut = true
-                dirChooser = true
             }
-        }
 
-        buildTypes.release.proguard {
-            isEnabled = true
-            configurationFiles.from(project.file("desktop-proguard.pro"))
+            linux {
+                shortcut = true
+            }
+
+            macOS {
+                bundleID = "dev.meloda.shelt.web.admin.panel"
+            }
         }
     }
 }
