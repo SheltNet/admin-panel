@@ -2,10 +2,7 @@ package dev.meloda.shelt.web.admin.panel.network
 
 import dev.meloda.shelt.web.admin.panel.common.DispatchersProvider
 import dev.meloda.shelt.web.admin.panel.common.Field.Missing.setIfExists
-import dev.meloda.shelt.web.admin.panel.model.ApiResponse
-import dev.meloda.shelt.web.admin.panel.model.ApplyResult
-import dev.meloda.shelt.web.admin.panel.model.DeployAllResponse
-import dev.meloda.shelt.web.admin.panel.model.SetUserNodesResponse
+import dev.meloda.shelt.web.admin.panel.model.*
 import dev.meloda.shelt.web.admin.panel.model.dto.*
 import dev.meloda.shelt.web.admin.panel.model.entity.UserStatus
 import io.ktor.client.*
@@ -54,6 +51,36 @@ class Api(
         client.post("/api/v1/users/$userId/nodes") {
             contentType(ContentType.Application.Json)
             setBody(mapOf("nodeIds" to nodeIds))
+        }.body()
+    }
+
+    suspend fun setUsersNodes(
+        userIds: List<String>,
+        nodeIds: List<String>,
+    ): ApiResponse<SetUsersNodesResponse> = withContext(dispatchers.io) {
+        client.post("/api/v1/users/batch/nodes") {
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("userIds" to userIds, "nodeIds" to nodeIds))
+        }.body()
+    }
+
+    suspend fun addUsersNodes(
+        userIds: List<String>,
+        nodeIds: List<String>,
+    ): ApiResponse<SetUsersNodesResponse> = withContext(dispatchers.io) {
+        client.put("/api/v1/users/batch/nodes") {
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("userIds" to userIds, "nodeIds" to nodeIds))
+        }.body()
+    }
+
+    suspend fun removeUsersNodes(
+        userIds: List<String>,
+        nodeIds: List<String>,
+    ): ApiResponse<SetUsersNodesResponse> = withContext(dispatchers.io) {
+        client.delete("/api/v1/users/batch/nodes") {
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("userIds" to userIds, "nodeIds" to nodeIds))
         }.body()
     }
 

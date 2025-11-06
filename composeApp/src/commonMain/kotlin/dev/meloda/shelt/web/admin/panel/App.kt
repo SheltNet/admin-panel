@@ -35,6 +35,7 @@ import shelt_admin_panel.composeapp.generated.resources.fort_24px
 import shelt_admin_panel.composeapp.generated.resources.forward_to_inbox_24px
 import dev.meloda.shelt.web.admin.panel.screens.dashboard.DashboardScreen
 import dev.meloda.shelt.web.admin.panel.screens.users.UsersScreen
+import dev.meloda.shelt.web.admin.panel.screens.users.UsersDestination
 import shelt_admin_panel.composeapp.generated.resources.settings_24px
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,7 +52,7 @@ fun App() {
             composable<DashboardScreen> {
                 DashboardScreen()
             }
-            composable<UsersScreen> {
+            composable<UsersDestination> {
                 UsersScreen()
             }
             composable<NodesScreen> {
@@ -69,7 +70,7 @@ fun App() {
     val navigationItems: List<NavigationItem> = remember {
         listOf(
             NavigationItem("Dashboard", R.drawable.dashboard_2_24px, DashboardScreen),
-            NavigationItem("Users", R.drawable.accessible_forward_24px, UsersScreen),
+            NavigationItem("Users", R.drawable.accessible_forward_24px, UsersDestination),
             NavigationItem("Nodes", R.drawable.fort_24px, NodesScreen),
             NavigationItem("Invites", R.drawable.forward_to_inbox_24px, InvitesScreen),
             NavigationItem("Settings", R.drawable.settings_24px, SettingsScreen),

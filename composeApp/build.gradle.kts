@@ -109,7 +109,7 @@ compose.desktop {
                 TargetFormat.Deb, TargetFormat.Rpm
             )
             packageName = "dev.meloda.shelt.web.admin.panel"
-            packageVersion = "1.0.15"
+            packageVersion = "1.0.16"
 
             modules(
                 "java.se",

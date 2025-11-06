@@ -7,6 +7,13 @@ sealed class Field<out T> {
 
     fun exists(): Boolean = this != Missing
     fun value(): T? = if (this is Value) this.value else null
+
+    inline fun <reified T> value(default: T?): T? = when (this) {
+        is Value -> this.value
+        is Null -> null
+        is Missing -> default
+    } as T?
+
     fun valueNotNull(): T = (this as? Value)?.value!!
 
     fun <N> mapTo(mapper: (T) -> N): Field<N> {
