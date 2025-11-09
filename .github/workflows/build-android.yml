@@ -1,9 +1,6 @@
 name: Build Android (KMP)
 
 on:
-  push:
-    branches-ignore: [ 'dependabot/**' ]
-  pull_request:
   workflow_dispatch:
 
 concurrency:
