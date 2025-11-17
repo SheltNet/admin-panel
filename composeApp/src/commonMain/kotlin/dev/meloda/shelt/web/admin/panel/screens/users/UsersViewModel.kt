@@ -45,8 +45,7 @@ class UsersViewModel(
                     .sortedBy { it.title?.lowercase() }
                 _state.setValue { old -> old.copy(users = users) }
 
-                val nodes = api.getNodes(usersNodesMap.values.flatten().distinct())
-                    .getOrThrow()
+                val nodes = api.getNodes().getOrThrow()
 
                 with(this@UsersViewModel.nodes) {
                     clear()

@@ -69,7 +69,6 @@ Run wasm production
 
 ```bash
 ./gradlew :composeApp:wasmJsBrowserDistribution
-# output: build/dist/wasmJs/productionExecutable
 ```
 
 Run js production
@@ -78,19 +77,8 @@ Run js production
 ./gradlew :composeApp:jsBrowserDistribution
 ```
 
-## Configure
+Run compatibility production
 
-Open **Settings** screen and set:
-
-- API Base URL (e.g. `https://api.example.com`)
-- Admin Bearer Token
-
-These are stored in LocalStorage keys:
-
-- `vpn.admin.apiBase`
-- `vpn.admin.token`
-
-## Notes
-
-- Make sure your backend enables CORS for the panel's origin.
-- Replace placeholder endpoints with your real admin API.
+```bash
+./gradlew :composeApp:composeCompatibilityBrowserDistribution
+```

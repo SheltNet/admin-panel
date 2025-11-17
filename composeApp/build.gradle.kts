@@ -33,10 +33,16 @@ kotlin {
     jvm()
 
     if (includeWeb) {
-        js { browser() }
+        js {
+            browser()
+            binaries.executable()
+        }
 
         @OptIn(ExperimentalWasmDsl::class)
-        wasmJs { browser() }
+        wasmJs {
+            browser()
+            binaries.executable()
+        }
     }
 
     sourceSets {
