@@ -19,7 +19,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.meloda.shelt.web.admin.panel.model.NavigationItem
 import dev.meloda.shelt.web.admin.panel.network.Api
-import dev.meloda.shelt.web.admin.panel.screens.*
 import dev.meloda.shelt.web.admin.panel.settings.SettingsController
 import dev.meloda.shelt.web.admin.panel.theme.AppTheme
 import dev.meloda.shelt.web.admin.panel.theme.LocalHazeState
@@ -34,6 +33,9 @@ import shelt_admin_panel.composeapp.generated.resources.dashboard_2_24px
 import shelt_admin_panel.composeapp.generated.resources.fort_24px
 import shelt_admin_panel.composeapp.generated.resources.forward_to_inbox_24px
 import dev.meloda.shelt.web.admin.panel.screens.dashboard.DashboardScreen
+import dev.meloda.shelt.web.admin.panel.screens.invites.InvitesScreen
+import dev.meloda.shelt.web.admin.panel.screens.nodes.NodesScreen
+import dev.meloda.shelt.web.admin.panel.screens.settings.SettingsScreen
 import dev.meloda.shelt.web.admin.panel.screens.users.UsersScreen
 import dev.meloda.shelt.web.admin.panel.screens.users.UsersDestination
 import shelt_admin_panel.composeapp.generated.resources.settings_24px

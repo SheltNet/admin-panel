@@ -104,6 +104,29 @@ class Api(
         }.body()
     }
 
+    suspend fun updateNode(
+        id: String,
+        dto: NodeUpdateDto,
+    ): ApiResponse<Boolean> = withContext(dispatchers.io) {
+        client.patch("/api/v1/nodes/$id") {
+            contentType(ContentType.Application.Json)
+            setBody(
+                mutableMapOf<String, Any?>().apply {
+                    setIfExists("name", dto.name)
+                    setIfExists("innerName", dto.innerName)
+                    setIfExists("description", dto.description)
+                    setIfExists("ip", dto.ip)
+                    setIfExists("apiUrl", dto.apiUrl)
+                    setIfExists("apiPort", dto.apiPort)
+                    setIfExists("port", dto.port)
+                    setIfExists("url", dto.url)
+                    setIfExists("location", dto.location)
+                    setIfExists("status", dto.status)
+                }
+            )
+        }.body()
+    }
+
     suspend fun createInvite(
         nodeIds: List<String>?,
         totalTraffic: Long?,

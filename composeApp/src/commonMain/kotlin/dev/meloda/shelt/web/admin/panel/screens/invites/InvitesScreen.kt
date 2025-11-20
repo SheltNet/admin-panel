@@ -1,4 +1,4 @@
-package dev.meloda.shelt.web.admin.panel.screens
+package dev.meloda.shelt.web.admin.panel.screens.invites
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize

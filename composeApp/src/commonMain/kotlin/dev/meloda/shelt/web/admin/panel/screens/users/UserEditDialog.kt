@@ -43,13 +43,13 @@ fun UserEditDialog(
         mutableStateOf(editState.expiredAt?.formatDate(true))
     }
 
-    var localTitle by rememberSaveable(user.title) {
+    val dialogTitle by rememberSaveable(user.title) {
         mutableStateOf(user.title ?: "Edit user: ${user.id}")
     }
 
     MaterialDialog(
         onDismissRequest = onDismiss,
-        title = localTitle,
+        title = dialogTitle,
         confirmText = "Update",
         confirmAction = onConfirmClick,
         cancelText = "Cancel",
