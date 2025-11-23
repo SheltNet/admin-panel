@@ -110,7 +110,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Admin Panel"
-            packageVersion = "1.0.19"
+            packageVersion = "1.0.20"
 
             windows {
                 shortcut = true
