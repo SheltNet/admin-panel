@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  REGISTRY: ghcr.io
+  REGISTRY: gitea.mlgt.ru
   IMAGE_OWNER: ${{ gitea.repository_owner }}
   IMAGE_NAME: admin-panel
 
