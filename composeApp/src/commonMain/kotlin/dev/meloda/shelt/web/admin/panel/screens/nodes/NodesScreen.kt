@@ -215,7 +215,7 @@ fun NodesScreen(viewModel: NodesViewModel = appViewModel()) {
                                 modifier = Modifier.weight(1f)
                             )
                             Box(
-                                modifier = Modifier.size(48.dp),
+                                modifier = Modifier.height(48.dp).widthIn(min = 48.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 when {
