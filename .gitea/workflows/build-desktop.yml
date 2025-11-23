@@ -1,0 +1,51 @@
+name: Build Desktop (KMP)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ gitea.workflow }}-${{ gitea.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-14, windows-latest ]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle caching
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: (Win) Install WiX for jpackage
+        if: runner.os == 'Windows'
+        run: choco install wixtoolset -y
+
+      - name: Make Gradle executable (Unix)
+        if: runner.os != 'Windows'
+        run: chmod +x ./gradlew
+
+      - name: Build desktop distributables
+        run: ./gradlew packageDistributionForCurrentOS --stacktrace
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v5
+        with:
+          name: desktop-${{ matrix.os }}-${{ gitea.sha }}
+          path: |
+            composeApp/build/compose/binaries/**/**/*.deb
+            composeApp/build/compose/binaries/**/**/*.msi
+            composeApp/build/compose/binaries/**/**/*.dmg
+          if-no-files-found: ignore
