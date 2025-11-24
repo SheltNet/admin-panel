@@ -207,9 +207,9 @@ class NodesViewModel(
         val node = state.value.nodes.firstOrNull { it.id == editState.id } ?: return false
 
         val updateModel = NodeUpdateDto(
-            name = editState.name.asField(node.name),
-            innerName = editState.innerName.asField(node.innerName),
-            description = editState.description.asField(node.description),
+            name = editState.name.trim().asField(node.name),
+            innerName = editState.innerName.trim().asField(node.innerName),
+            description = editState.description.orEmpty().trim().ifEmpty { null }.asField(node.description),
             ip = editState.ip.asField(node.ip),
             apiUrl = editState.apiUrl.asField(node.apiUrl),
             apiPort = editState.apiPort.asField(node.apiPort),

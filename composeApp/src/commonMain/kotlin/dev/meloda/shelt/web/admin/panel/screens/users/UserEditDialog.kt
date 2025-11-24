@@ -131,7 +131,12 @@ fun UserEditDialog(
                         AnimatedVisibility(
                             userExpiredAtText?.trim().orEmpty().isNotEmpty()
                         ) {
-                            IconButton(onClick = { updateEditState(editState.copy(expiredAt = null)) }) {
+                            IconButton(
+                                onClick = {
+                                    updateEditState(editState.copy(expiredAt = null))
+                                    userExpiredAtText = null
+                                }
+                            ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Clear,
                                     contentDescription = null

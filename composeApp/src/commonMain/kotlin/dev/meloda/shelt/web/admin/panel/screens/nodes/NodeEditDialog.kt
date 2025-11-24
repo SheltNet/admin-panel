@@ -49,7 +49,7 @@ fun NodeEditDialog(
                 modifier = Modifier.fillMaxWidth(),
                 value = editState.name,
                 onValueChange = {
-                    updateEditState(editState.copy(name = it.trim()))
+                    updateEditState(editState.copy(name = it))
                 },
                 label = { Text(text = "Name") },
                 singleLine = true
@@ -59,7 +59,7 @@ fun NodeEditDialog(
                 modifier = Modifier.fillMaxWidth(),
                 value = editState.innerName,
                 onValueChange = {
-                    updateEditState(editState.copy(innerName = it.trim()))
+                    updateEditState(editState.copy(innerName = it))
                 },
                 label = { Text(text = "Inner name") },
                 singleLine = true
