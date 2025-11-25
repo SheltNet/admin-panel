@@ -99,6 +99,7 @@ class Api(
                     setIfExists("totalTraffic", dto.totalTraffic)
                     setIfExists("download", dto.download)
                     setIfExists("upload", dto.upload)
+                    setIfExists("paying", dto.paying)
                 }
             )
         }.body()

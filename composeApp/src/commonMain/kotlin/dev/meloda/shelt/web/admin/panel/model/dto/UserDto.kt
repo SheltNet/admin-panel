@@ -16,6 +16,7 @@ data class UserDto(
     val totalTraffic: Long?,
     val download: Long,
     val upload: Long,
+    val paying: Boolean,
 ) {
     @OptIn(ExperimentalTime::class)
     fun mapToEntity(): UserEntity = UserEntity(
@@ -26,7 +27,8 @@ data class UserDto(
         expiredAt = expiredAt?.let(Instant::parse),
         totalTraffic = totalTraffic,
         download = download,
-        upload = upload
+        upload = upload,
+        paying = paying
     )
 }
 

@@ -13,4 +13,5 @@ data class UserEntity(
     val totalTraffic: Long?,
     val download: Long,
     val upload: Long,
+    val paying: Boolean
 )

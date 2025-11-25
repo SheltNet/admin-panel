@@ -1,7 +1,9 @@
 package dev.meloda.shelt.web.admin.panel.screens.users
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -13,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import dev.meloda.shelt.web.admin.panel.common.ImmutableList
 import dev.meloda.shelt.web.admin.panel.ext.formatDate
@@ -237,6 +240,25 @@ fun UserEditDialog(
                 label = { Text(text = "Download") },
                 singleLine = true
             )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = { updateEditState(editState.copy(paying = !editState.paying)) }),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Checkbox(
+                    checked = editState.paying,
+                    onCheckedChange = { isChecked ->
+                        updateEditState(editState.copy(paying = isChecked))
+                    }
+                )
+
+                Text(text = "Paying")
+            }
 
             Spacer(modifier = Modifier.height(2.dp))
             Row(

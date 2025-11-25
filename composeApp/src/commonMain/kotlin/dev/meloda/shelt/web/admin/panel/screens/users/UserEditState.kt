@@ -13,6 +13,7 @@ data class UserEditState(
     val total: Long?,
     val upload: Long,
     val download: Long,
+    val paying: Boolean,
     val selectedNodes: List<String>,
 ) {
     companion object {
@@ -26,6 +27,7 @@ data class UserEditState(
                     total = totalTraffic,
                     upload = upload,
                     download = download,
+                    paying = paying,
                     selectedNodes = selectedNodes
                 )
             }
