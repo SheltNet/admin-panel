@@ -36,9 +36,6 @@ jobs:
       - name: Setup Gradle caching
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Accept licenses
-        run: yes | sdkmanager --licenses
-
       - name: Build APK/AAB
         run: |
           chmod +x ./gradlew
