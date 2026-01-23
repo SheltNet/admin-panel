@@ -39,7 +39,7 @@ jobs:
         run: ./gradlew packageDistributionForCurrentOS --stacktrace
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: desktop-${{ matrix.os }}-${{ github.sha }}
           path: |
