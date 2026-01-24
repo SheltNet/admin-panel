@@ -1,7 +1,15 @@
 rootProject.name = "shelt-admin-panel"
 
 pluginManagement {
+    val nexusPluginsUrl = providers.gradleProperty("NEXUS_PLUGINS_URL")
+        .orElse(providers.environmentVariable("NEXUS_PLUGINS_URL"))
+        .orNull
+
     repositories {
+        if (!nexusPluginsUrl.isNullOrBlank()) {
+            maven(url = uri(nexusPluginsUrl))
+        }
+
         google {
             content {
                 includeGroupByRegex("com\\.android.*")
@@ -16,7 +24,16 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
+    val nexusMavenUrl = providers.gradleProperty("NEXUS_MAVEN_URL")
+        .orElse(providers.environmentVariable("NEXUS_MAVEN_URL"))
+        .orNull
+
+
     repositories {
+        if (!nexusMavenUrl.isNullOrBlank()) {
+            maven(url = uri(nexusMavenUrl))
+        }
+
         google {
             content {
                 includeGroupByRegex("com\\.android.*")
