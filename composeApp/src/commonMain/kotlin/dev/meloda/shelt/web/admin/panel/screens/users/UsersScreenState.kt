@@ -1,7 +1,9 @@
 package dev.meloda.shelt.web.admin.panel.screens.users
 
+import androidx.compose.runtime.Immutable
 import dev.meloda.shelt.web.admin.panel.model.entity.UserEntity
 
+@Immutable
 data class UsersScreenState(
     val isLoading: Boolean,
     val error: String?,

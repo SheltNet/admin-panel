@@ -100,6 +100,7 @@ class Api(
                     setIfExists("download", dto.download)
                     setIfExists("upload", dto.upload)
                     setIfExists("paying", dto.paying)
+                    setIfExists("hwIds", dto.hwIds)
                 }
             )
         }.body()

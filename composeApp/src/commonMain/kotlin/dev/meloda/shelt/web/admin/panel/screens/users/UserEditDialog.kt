@@ -26,6 +26,10 @@ import dev.meloda.shelt.web.admin.panel.model.entity.UserStatus
 import dev.meloda.shelt.web.admin.panel.ui.ActionInvokeDismiss
 import dev.meloda.shelt.web.admin.panel.ui.MaterialDialog
 import kotlinx.datetime.*
+import org.jetbrains.compose.resources.painterResource
+import shelt_admin_panel.composeapp.generated.resources.R
+import shelt_admin_panel.composeapp.generated.resources.add_24px
+import shelt_admin_panel.composeapp.generated.resources.close_24px
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -240,6 +244,56 @@ fun UserEditDialog(
                 label = { Text(text = "Download") },
                 singleLine = true
             )
+
+            var localHwId by rememberSaveable {
+                mutableStateOf("")
+            }
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = localHwId,
+                onValueChange = { localHwId = it },
+                label = { Text(text = "New HWID") },
+                trailingIcon = {
+                    AnimatedVisibility(localHwId.trim().isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                localHwId.trim().ifEmpty { null }?.let { id ->
+                                    updateEditState(editState.copy(hwIds = editState.hwIds.plus(id)))
+                                    localHwId = ""
+                                }
+                            }
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.add_24px),
+                                contentDescription = null
+                            )
+                        }
+                    }
+                },
+                singleLine = true
+            )
+
+            if (editState.hwIds.isNotEmpty()) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    editState.hwIds.forEach { id ->
+                        AssistChip(
+                            trailingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.close_24px),
+                                    contentDescription = null
+                                )
+                            },
+                            label = { Text(text = id) },
+                            onClick = {
+                                updateEditState(editState.copy(hwIds = editState.hwIds.minus(id)))
+                            }
+                        )
+                    }
+                }
+            }
 
             Row(
                 modifier = Modifier

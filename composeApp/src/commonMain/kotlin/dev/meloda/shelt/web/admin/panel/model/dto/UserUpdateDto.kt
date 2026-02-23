@@ -13,12 +13,13 @@ data class UserUpdateDto(
     val totalTraffic: Field<Long> = Field.Missing,
     val download: Field<Long> = Field.Missing,
     val upload: Field<Long> = Field.Missing,
-    val paying: Field<Boolean> = Field.Missing
+    val paying: Field<Boolean> = Field.Missing,
+    val hwIds: Field<String?> = Field.Missing
 ) {
 
     fun anyUpdate(): Boolean {
         return title.exists() || status.exists() || expiredAt.exists() ||
                 totalTraffic.exists() || download.exists() || upload.exists() ||
-                paying.exists()
+                paying.exists() || hwIds.exists()
     }
 }

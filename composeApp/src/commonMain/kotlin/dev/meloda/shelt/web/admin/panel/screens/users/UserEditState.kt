@@ -15,6 +15,7 @@ data class UserEditState(
     val download: Long,
     val paying: Boolean,
     val selectedNodes: List<String>,
+    val hwIds: List<String>,
 ) {
     companion object {
         fun forUser(user: UserEntity, selectedNodes: List<String>): UserEditState {
@@ -28,7 +29,8 @@ data class UserEditState(
                     upload = upload,
                     download = download,
                     paying = paying,
-                    selectedNodes = selectedNodes
+                    selectedNodes = selectedNodes,
+                    hwIds = hwIds.orEmpty().trim().ifEmpty { null }?.split(",")?.map(String::trim) ?: emptyList()
                 )
             }
         }

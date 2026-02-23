@@ -140,7 +140,10 @@ class UsersViewModel(
             totalTraffic = editState.total.asField(user.totalTraffic),
             download = editState.download.asField(user.download),
             upload = editState.upload.asField(user.upload),
-            paying = editState.paying.asField(user.paying)
+            paying = editState.paying.asField(user.paying),
+            hwIds =
+                (if (editState.hwIds.isEmpty()) null
+                else editState.hwIds.joinToString(",")).asField(user.hwIds)
         )
 
         return try {
@@ -162,7 +165,8 @@ class UsersViewModel(
                                     totalTraffic = updateModel.totalTraffic.value(user.totalTraffic),
                                     download = updateModel.download.value(user.download) ?: 0,
                                     upload = updateModel.upload.value(user.upload) ?: 0,
-                                    paying = updateModel.paying.value(user.paying) == true
+                                    paying = updateModel.paying.value(user.paying) == true,
+                                    hwIds = updateModel.hwIds.value(user.hwIds)
                                 )
                             }.toList()
                         )
