@@ -30,45 +30,6 @@ jobs:
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
           node -v || true
           sdkmanager --version || true
-
-      - name: (Win) Install and expose WiX for jpackage
-        if: runner.os == 'Windows'
-        shell: powershell
-        run: |
-          choco install wixtoolset -y --no-progress
-
-          $candidates = @(
-            "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin",
-            "${env:ProgramFiles(x86)}\WiX Toolset v3.11\bin",
-            "C:\ProgramData\chocolatey\lib\wixtoolset\tools",
-            "C:\ProgramData\chocolatey\bin"
-          )
-
-          $wixBin = $candidates |
-            Where-Object { Test-Path (Join-Path $_ "candle.exe") -and Test-Path (Join-Path $_ "light.exe") } |
-            Select-Object -First 1
-
-          if (-not $wixBin) {
-            Write-Host "WiX not found in known locations. Searching..."
-            Get-ChildItem "C:\" -Filter candle.exe -Recurse -ErrorAction SilentlyContinue |
-              Select-Object -First 20 FullName
-            throw "WiX candle.exe/light.exe not found"
-          }
-
-          Write-Host "WiX bin: $wixBin"
-
-          $env:Path = "$wixBin;$env:Path"
-
-          if ($env:GITHUB_PATH) {
-            Add-Content -Path $env:GITHUB_PATH -Value $wixBin
-          }
-
-          if ($env:GITEA_PATH) {
-            Add-Content -Path $env:GITEA_PATH -Value $wixBin
-          }
-
-          candle.exe -?
-          light.exe -?
           
       - name: (Windows) Check environment
         if: matrix.os == 'windows-latest'
