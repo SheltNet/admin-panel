@@ -18,14 +18,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Setup Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Setup Gradle caching
-        uses: gradle/actions/setup-gradle@v5
+      - name: Check environment
+        run: |
+          java -version
+          echo "JAVA_HOME=$JAVA_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          node -v || true
+          sdkmanager --version || true
 
       - name: (Win) Install WiX for jpackage
         if: runner.os == 'Windows'
@@ -36,7 +36,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build desktop distributables
-        run: ./gradlew packageDistributionForCurrentOS --stacktrace
+        run: ./gradlew --no-daemon :composeApp:ackageDistributionForCurrentOS --stacktrace
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v5
@@ -46,4 +46,4 @@ jobs:
             composeApp/build/compose/binaries/**/**/*.deb
             composeApp/build/compose/binaries/**/**/*.msi
             composeApp/build/compose/binaries/**/**/*.dmg
-          if-no-files-found: ignore
+          if-no-files-found: error
