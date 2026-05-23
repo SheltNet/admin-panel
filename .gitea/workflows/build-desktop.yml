@@ -14,8 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ debian-latest ]
-    #        os: [ debian-latest, macos-14, windows-latest ]
+        os: [ debian-latest, windows-latest ]
     steps:
       - uses: actions/checkout@v5
 
