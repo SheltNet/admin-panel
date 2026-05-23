@@ -1,9 +1,18 @@
 FROM gradle:8.14.3-jdk21 AS builder
 
-COPY --chown=gradle:gradle . /home/gradle/src
+USER root
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends libatomic1 \
+  && rm -rf /var/lib/apt/lists/*
+
+USER gradle
+
 WORKDIR /home/gradle/src
 
-RUN gradle composeCompatibilityBrowserDistribution --no-daemon
+COPY --chown=gradle:gradle . .
+
+RUN ./gradlew composeCompatibilityBrowserDistribution --no-daemon
 
 FROM nginx:alpine
 COPY --from=builder /home/gradle/src/composeApp/build/dist/wasmJs/productionExecutable/ /usr/share/nginx/html
