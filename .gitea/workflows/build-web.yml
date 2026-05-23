@@ -28,6 +28,10 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+        with:
+          name: gitea-buildx-wasm
+          driver: docker-container
+          keep-state: true
 
       - name: Log into Gitea registry ${{ env.REGISTRY }}
         if: gitea.event_name != 'pull_request'

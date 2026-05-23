@@ -2,19 +2,25 @@ FROM gradle:8.14.3-jdk21 AS builder
 
 USER root
 
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends libatomic1 \
-  && rm -rf /var/lib/apt/lists/*
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
 
 USER gradle
-
+ENV GRADLE_USER_HOME=/home/gradle/.gradle
 WORKDIR /home/gradle/src
 
 COPY --chown=gradle:gradle . .
 
-RUN ./gradlew composeCompatibilityBrowserDistribution --no-daemon
+RUN --mount=type=cache,target=/home/gradle/.gradle,uid=1000,gid=1000,sharing=locked \
+    --mount=type=cache,target=/home/gradle/src/.gradle,uid=1000,gid=1000,sharing=locked \
+    ./gradlew composeCompatibilityBrowserDistribution --no-daemon --stacktrace
 
 FROM nginx:alpine
+
 COPY --from=builder /home/gradle/src/composeApp/build/dist/wasmJs/productionExecutable/ /usr/share/nginx/html
+
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

@@ -1,0 +1,11 @@
+.git
+.gitea
+.gradle
+**/.gradle
+**/build
+**/out
+.idea
+*.iml
+local.properties
+node_modules
+.DS_Store
