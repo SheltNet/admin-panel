@@ -18,21 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install JDK 21
-        run: |
-            apk update
-            apk add --no-cache openjdk21-jdk
-            java -version
-        env:
-          JAVA_HOME: ""
-
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        env:
-          JAVA_HOME: /usr/lib/jvm/java-21-openjdk
-
-      - name: Setup Gradle caching
-        uses: gradle/actions/setup-gradle@v3
 
       - name: Build APK/AAB
         run: |
