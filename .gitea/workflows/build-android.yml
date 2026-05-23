@@ -34,7 +34,7 @@ jobs:
         run: ./gradlew --no-daemon :composeApp:assembleRelease :composeApp:bundleRelease --stacktrace
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v3
+        uses: christopherhx/gitea-upload-artifact@v4
         with:
           name: android-${{ gitea.sha }}
           path: |
