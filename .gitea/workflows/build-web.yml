@@ -9,6 +9,7 @@ concurrency:
 
 env:
   REGISTRY: gitea.mlgt.ru
+  IMAGE_OWNER: ${{ gitea.repository_owner }}
   IMAGE_NAME: admin-panel
 
 jobs:
@@ -23,9 +24,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Set up lowercase repository names
-        run: echo "REPO_LOWERCASE=${GITEA_REPOSITORY,,}" >> ${GITEA_ENV}
-        env:
-          GITEA_REPOSITORY: ${{ gitea.repository }}
+        run: echo "IMAGE_OWNER_LOWER=${IMAGE_OWNER,,}" >> ${GITEA_ENV}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -42,7 +41,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.REPO_LOWERCASE }}/${{ env.IMAGE_NAME }}
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER_LOWER }}/${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=latest,enable=${{ gitea.ref_name == 'master' }}
             type=ref,event=branch
@@ -56,5 +55,5 @@ jobs:
           push: ${{ gitea.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.REPO_LOWERCASE }}/${{ env.IMAGE_NAME }}:buildcache
-          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.REPO_LOWERCASE }}/${{ env.IMAGE_NAME }}:buildcache,mode=max
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_OWNER_LOWER }}/${{ env.IMAGE_NAME }}:buildcache
+          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_OWNER_LOWER }}/${{ env.IMAGE_NAME }}:buildcache,mode=max
