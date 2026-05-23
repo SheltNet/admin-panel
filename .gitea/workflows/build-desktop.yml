@@ -19,7 +19,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: \[ Unix \] Check environment
+      - name: (Unix) Check environment
         shell: bash
         if: matrix.os != 'windows-latest'
         run: |
@@ -31,7 +31,7 @@ jobs:
           node -v || true
           sdkmanager --version || true
 
-      - name: \[ Windows \] Check environment
+      - name: (Windows) Check environment
         if: matrix.os == 'windows-latest'
         shell: powershell
         run: |
@@ -40,19 +40,19 @@ jobs:
           echo "GRADLE_USER_HOME=$env:GRADLE_USER_HOME"
           node -v
 
-      - name: \[Windows\] Install WiX for jpackage
+      - name: (Windows) Install WiX for jpackage
         if: runner.os == 'Windows'
         run: choco install wixtoolset -y
 
-      - name: \[ Unix \] Make Gradle executable
+      - name: (Unix) Make Gradle executable
         if: runner.os != 'Windows'
         run: chmod +x ./gradlew
 
-      - name: \[ Unix \] Build desktop distributables
+      - name: (Unix) Build desktop distributables
         if: matrix.os != 'windows-latest'
         run: ./gradlew --no-daemon :composeApp:packageDistributionForCurrentOS --stacktrace
 
-      - name: \[ Windows \] Build desktop distributables
+      - name: (Windows) Build desktop distributables
         if: matrix.os == 'windows-latest'
         shell: powershell
         run: .\gradlew.bat --no-daemon :composeApp:packageDistributionForCurrentOS --stacktrace
