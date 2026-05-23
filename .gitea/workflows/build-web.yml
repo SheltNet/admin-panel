@@ -1,8 +1,6 @@
 name: Build Wasm (KMP)
 
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -16,7 +14,7 @@ env:
 
 jobs:
   wasm:
-    runs-on: debian-latest
+    runs-on: kmp-web-docker-jdk21
     permissions:
       contents: read
       packages: write

@@ -14,7 +14,7 @@ env:
 
 jobs:
   android:
-    runs-on: debian-latest
+    runs-on: android-jdk21
     steps:
       - uses: actions/checkout@v5
 
