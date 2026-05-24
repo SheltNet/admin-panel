@@ -40,10 +40,6 @@ jobs:
           echo "GRADLE_USER_HOME=$env:GRADLE_USER_HOME"
           node -v
 
-      - name: (Windows) Install WiX for jpackage
-        if: runner.os == 'Windows'
-        run: choco install wixtoolset -y
-
       - name: (Unix) Make Gradle executable
         if: runner.os != 'Windows'
         run: chmod +x ./gradlew
