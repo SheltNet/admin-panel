@@ -49,9 +49,28 @@ jobs:
         run: ./gradlew --no-daemon :composeApp:packageDistributionForCurrentOS --stacktrace
 
       - name: (Windows) Build desktop distributables
-        if: matrix.os == 'windows-latest'
+        if: runner.os == 'Windows'
         shell: powershell
-        run: .\gradlew.bat --no-daemon :composeApp:packageDistributionForCurrentOS --stacktrace
+        run: |
+          $wixBin = @(
+            "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin",
+            "${env:ProgramFiles(x86)}\WiX Toolset v3.11\bin",
+            "C:\ProgramData\chocolatey\lib\wixtoolset\tools",
+            "C:\ProgramData\chocolatey\bin"
+          ) | Where-Object {
+            (Test-Path (Join-Path $_ "candle.exe")) -and
+            (Test-Path (Join-Path $_ "light.exe"))
+          } | Select-Object -First 1
+      
+          if (-not $wixBin) {
+            throw "WiX candle.exe/light.exe not found"
+          }
+      
+          $env:Path = "$wixBin;$env:Path"
+      
+          where.exe candle
+          where.exe light
+          .\gradlew.bat --no-daemon :composeApp:packageDistributionForCurrentOS --stacktrace
 
       - name: Print Compose/jpackage logs on Windows failure
         if: failure() && runner.os == 'Windows'
