@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
+        os: [kmp-jdk21, windows-latest]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
