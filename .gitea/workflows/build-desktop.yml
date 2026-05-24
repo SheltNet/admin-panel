@@ -44,6 +44,39 @@ jobs:
         if: runner.os != 'Windows'
         run: chmod +x ./gradlew
 
+      - name: (Win) Diagnose jpackage and WiX
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+            Write-Host "==== whoami ===="
+            whoami
+        
+            Write-Host "==== Java ===="
+            where.exe java
+            where.exe jpackage
+            java -version
+            jpackage --version
+        
+            Write-Host "==== PATH ===="
+            $env:Path -split ';'
+        
+            Write-Host "==== where candle/light ===="
+            where.exe candle
+            where.exe light
+        
+            Write-Host "==== Find real WiX binaries ===="
+            Get-ChildItem "C:\Program Files (x86)", "C:\ProgramData\chocolatey\lib" `
+              -Filter candle.exe `
+              -Recurse `
+              -ErrorAction SilentlyContinue |
+              Select-Object FullName
+        
+            Get-ChildItem "C:\Program Files (x86)", "C:\ProgramData\chocolatey\lib" `
+              -Filter light.exe `
+              -Recurse `
+              -ErrorAction SilentlyContinue |
+              Select-Object FullName
+
       - name: (Unix) Build desktop distributables
         if: matrix.os != 'windows-latest'
         run: ./gradlew --no-daemon :composeApp:packageDistributionForCurrentOS --stacktrace
