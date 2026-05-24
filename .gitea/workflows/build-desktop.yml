@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ windows-latest ]
+        os: [windows-latest]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -30,7 +30,7 @@ jobs:
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
           node -v || true
           sdkmanager --version || true
-          
+
       - name: (Windows) Check environment
         if: matrix.os == 'windows-latest'
         shell: powershell
@@ -48,125 +48,124 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: |
-            Write-Host "==== whoami ===="
-            whoami
-        
-            Write-Host "==== Java ===="
-            where.exe java
-            where.exe jpackage
-            java -version
-            jpackage --version
-        
-            Write-Host "==== PATH ===="
-            $env:Path -split ';'
-        
-            Write-Host "==== where candle/light ===="
-            where.exe candle
-            where.exe light
-        
-            Write-Host "==== Find real WiX binaries ===="
-            Get-ChildItem "C:\Program Files (x86)", "C:\ProgramData\chocolatey\lib" `
-              -Filter candle.exe `
-              -Recurse `
-              -ErrorAction SilentlyContinue |
-              Select-Object FullName
-        
-            Get-ChildItem "C:\Program Files (x86)", "C:\ProgramData\chocolatey\lib" `
-              -Filter light.exe `
-              -Recurse `
-              -ErrorAction SilentlyContinue |
-              Select-Object FullName
+          Write-Host "==== whoami ===="
+          whoami
+
+          Write-Host "==== Java ===="
+          where.exe java
+          where.exe jpackage
+          java -version
+          jpackage --version
+
+          Write-Host "==== PATH ===="
+          $env:Path -split ';'
+
+          Write-Host "==== where candle/light ===="
+          where.exe candle
+          where.exe light
+
+          Write-Host "==== Find real WiX binaries ===="
+          Get-ChildItem "C:\Program Files (x86)", "C:\ProgramData\chocolatey\lib" `
+            -Filter candle.exe `
+            -Recurse `
+            -ErrorAction SilentlyContinue |
+            Select-Object FullName
+
+          Get-ChildItem "C:\Program Files (x86)", "C:\ProgramData\chocolatey\lib" `
+            -Filter light.exe `
+            -Recurse `
+            -ErrorAction SilentlyContinue |
+            Select-Object FullName
 
       - name: (Unix) Build desktop distributables
         if: matrix.os != 'windows-latest'
         run: ./gradlew --no-daemon :composeApp:packageDistributionForCurrentOS --stacktrace
 
-
       - name: (Win) Deep jpackage MSI smoke test
         if: runner.os == 'Windows'
         shell: powershell
         run: |
-            $ErrorActionPreference = "Continue"
-        
-            $wixBin = "C:\Program Files (x86)\WiX Toolset v3.14\bin"
-            $env:Path = "$wixBin;$env:Path"
-            $env:WIX = "C:\Program Files (x86)\WiX Toolset v3.14\"
-        
-            Write-Host "==== whoami ===="
-            whoami
-        
-            Write-Host "==== WiX ===="
-            where.exe candle
-            where.exe light
-        
-            Write-Host "==== candle /? ===="
-            & candle.exe /? | Select-Object -First 30
-            Write-Host "candle exit code: $LASTEXITCODE"
-        
-            Write-Host "==== light /? ===="
-            & light.exe /? | Select-Object -First 30
-            Write-Host "light exit code: $LASTEXITCODE"
-        
-            Write-Host "==== FIPS ===="
-            reg query HKLM\System\CurrentControlSet\Control\Lsa\FipsAlgorithmPolicy /v Enabled
-            Write-Host "CryptoConfig.AllowOnlyFipsAlgorithms:"
-            [System.Security.Cryptography.CryptoConfig]::AllowOnlyFipsAlgorithms
-        
-            Write-Host "==== jpackage ===="
-            where.exe jpackage
-            jpackage --version
-        
-            Write-Host "==== raw jpackage MSI smoke ===="
-            Remove-Item -Recurse -Force smoke -ErrorAction SilentlyContinue
-            New-Item -ItemType Directory -Force smoke\src, smoke\classes, smoke\input, smoke\pkg | Out-Null
-        
-            @"
-            public class Main {
-              public static void main(String[] args) {
-                System.out.println("Hello from jpackage");
-              }
+          $ErrorActionPreference = "Continue"
+
+          $wixBin = "C:\Program Files (x86)\WiX Toolset v3.14\bin"
+          $env:Path = "$wixBin;$env:Path"
+          $env:WIX = "C:\Program Files (x86)\WiX Toolset v3.14\"
+
+          Write-Host "==== whoami ===="
+          whoami
+
+          Write-Host "==== WiX ===="
+          where.exe candle
+          where.exe light
+
+          Write-Host "==== candle /? ===="
+          & candle.exe /? | Select-Object -First 30
+          Write-Host "candle exit code: $LASTEXITCODE"
+
+          Write-Host "==== light /? ===="
+          & light.exe /? | Select-Object -First 30
+          Write-Host "light exit code: $LASTEXITCODE"
+
+          Write-Host "==== FIPS ===="
+          reg query HKLM\System\CurrentControlSet\Control\Lsa\FipsAlgorithmPolicy /v Enabled
+          Write-Host "CryptoConfig.AllowOnlyFipsAlgorithms:"
+          [System.Security.Cryptography.CryptoConfig]::AllowOnlyFipsAlgorithms
+
+          Write-Host "==== jpackage ===="
+          where.exe jpackage
+          jpackage --version
+
+          Write-Host "==== raw jpackage MSI smoke ===="
+          Remove-Item -Recurse -Force smoke -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force smoke\src, smoke\classes, smoke\input, smoke\pkg | Out-Null
+
+          @"
+          public class Main {
+            public static void main(String[] args) {
+              System.out.println("Hello from jpackage");
             }
-            "@ | Set-Content smoke\src\Main.java
-        
-            javac -d smoke\classes smoke\src\Main.java
-            jar --create --file smoke\input\smoke.jar -C smoke\classes .
-        
-            jpackage `
-              --verbose `
-              --type msi `
-              --dest smoke\pkg `
-              --input smoke\input `
-              --name SmokeApp `
-              --main-jar smoke.jar `
-              --main-class Main `
-              --win-per-user-install
-        
-            Write-Host "jpackage smoke exit code: $LASTEXITCODE"
-            Get-ChildItem smoke\pkg -ErrorAction SilentlyContinue
-              
-              - name: (Windows) Build desktop distributables
-                if: runner.os == 'Windows'
-                shell: powershell
-                run: |
-                  $wixBin = @(
-                    "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin",
-                    "${env:ProgramFiles(x86)}\WiX Toolset v3.11\bin",
-                    "C:\ProgramData\chocolatey\lib\wixtoolset\tools",
-                    "C:\ProgramData\chocolatey\bin"
-                  ) | Where-Object {
-                    (Test-Path (Join-Path $_ "candle.exe")) -and
-                    (Test-Path (Join-Path $_ "light.exe"))
-                  } | Select-Object -First 1
-              
-                  if (-not $wixBin) {
-                    throw "WiX candle.exe/light.exe not found"
-                  }
-              
-                  $env:Path = "$wixBin;$env:Path"
-              
-                  where.exe candle
-                  where.exe light
-                  .\gradlew.bat --no-daemon :composeApp:packageDistributionForCurrentOS --stacktrace
+          }
+          "@ | Set-Content smoke\src\Main.java
+
+          javac -d smoke\classes smoke\src\Main.java
+          jar --create --file smoke\input\smoke.jar -C smoke\classes .
+
+          jpackage `
+            --verbose `
+            --type msi `
+            --dest smoke\pkg `
+            --input smoke\input `
+            --name SmokeApp `
+            --main-jar smoke.jar `
+            --main-class Main `
+            --win-per-user-install
+
+          Write-Host "jpackage smoke exit code: $LASTEXITCODE"
+          Get-ChildItem smoke\pkg -ErrorAction SilentlyContinue
+            
+      - name: (Windows) Build desktop distributables
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $wixBin = @(
+            "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin",
+            "${env:ProgramFiles(x86)}\WiX Toolset v3.11\bin",
+            "C:\ProgramData\chocolatey\lib\wixtoolset\tools",
+            "C:\ProgramData\chocolatey\bin"
+          ) | Where-Object {
+            (Test-Path (Join-Path $_ "candle.exe")) -and
+            (Test-Path (Join-Path $_ "light.exe"))
+          } | Select-Object -First 1
+      
+          if (-not $wixBin) {
+            throw "WiX candle.exe/light.exe not found"
+          }
+      
+          $env:Path = "$wixBin;$env:Path"
+      
+          where.exe candle
+          where.exe light
+          .\gradlew.bat --no-daemon :composeApp:packageDistributionForCurrentOS --stacktrace
 
       - name: Print Compose/jpackage logs on Windows failure
         if: failure() && runner.os == 'Windows'
