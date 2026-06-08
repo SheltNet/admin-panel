@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.3.0"
+kotlin = "2.4.0"
 compose = "1.10.0"
 material-icons-extended = "1.7.3"
 agp = "8.13.2"
