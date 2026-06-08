@@ -25,7 +25,7 @@ jobs:
           java-version: '21'
 
       - name: Setup Gradle caching
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
 
       - name: (Win) Install WiX for jpackage
         if: runner.os == 'Windows'
