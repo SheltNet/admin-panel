@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.3.0"
-compose = "1.10.0"
+compose = "1.11.1"
 material-icons-extended = "1.7.3"
 agp = "8.13.2"
 coil = "3.3.0"
