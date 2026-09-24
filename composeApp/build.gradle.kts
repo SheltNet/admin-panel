@@ -126,6 +126,27 @@ compose.desktop {
     }
 }
 
+tasks.register<Exec>("packageAppImageFully") {
+    group = "distribution"
+    description = "Build Linux AppImage"
+
+    dependsOn("createDistributable")
+
+    environment("APP_NAME", "Admin Panel")
+    environment("APP_ID", "dev.meloda.sheltnet.adminpanelkmp")
+    environment("APP_VERSION", "1.0.22")
+    environment("APP_MODULE_DIR", project.projectDir.absolutePath)
+    environment(
+        "APP_ICON",
+        project.file("src/jvmMain/resources/icon.png").absolutePath
+    )
+
+    commandLine(
+        "bash",
+        rootProject.file("scripts/build-appimage.sh").absolutePath
+    )
+}
+
 android {
     namespace = "dev.meloda.shelt.web.admin.panel"
     compileSdk = 36
