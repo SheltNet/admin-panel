@@ -15,6 +15,10 @@ compose.resources {
     nameOfResClass = "R"
 }
 
+val appName = "Admin Panel"
+val packageName = "dev.meloda.shelt.web.admin.panel"
+val packageVersionName = "1.0.23"
+
 val properties = Properties()
 val localPropertiesFile = file("$rootDir/local.properties")
 if (localPropertiesFile.exists()) {
@@ -104,12 +108,12 @@ kotlin {
 
 compose.desktop {
     application {
-        mainClass = "dev.meloda.shelt.web.admin.panel.MainKt"
+        mainClass = "$packageName.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "Admin Panel"
-            packageVersion = "1.0.22"
+            packageName = appName
+            packageVersion = packageVersionName
 
             windows {
                 shortcut = true
@@ -120,7 +124,7 @@ compose.desktop {
             }
 
             macOS {
-                bundleID = "dev.meloda.shelt.web.admin.panel"
+                bundleID = packageName
             }
         }
     }
@@ -133,8 +137,8 @@ tasks.register<Exec>("packageAppImageFully") {
     dependsOn("createDistributable")
 
     environment("APP_NAME", "Admin Panel")
-    environment("APP_ID", "dev.meloda.sheltnet.adminpanelkmp")
-    environment("APP_VERSION", "1.0.22")
+    environment("APP_ID", packageName)
+    environment("APP_VERSION", packageVersionName)
     environment("APP_MODULE_DIR", project.projectDir.absolutePath)
     environment(
         "APP_ICON",
@@ -147,15 +151,36 @@ tasks.register<Exec>("packageAppImageFully") {
     )
 }
 
+val portableSourceDir =
+    layout.buildDirectory.dir("compose/binaries/main/app")
+
+val portableOutputDir =
+    layout.buildDirectory.dir("compose/binaries/main/exePortable")
+
+val portableArchiveName =
+    "$appName-$packageVersionName-windows-x64-portable.zip"
+
+tasks.register<Zip>("packageExePortable") {
+    group = "distribution"
+    description = "Build Windows portable ZIP"
+
+    dependsOn("createDistributable")
+
+    from(portableSourceDir)
+
+    archiveFileName.set(portableArchiveName)
+    destinationDirectory.set(portableOutputDir)
+}
+
 android {
-    namespace = "dev.meloda.shelt.web.admin.panel"
+    namespace = packageName
     compileSdk = 36
 
     defaultConfig {
         minSdk = 26
         targetSdk = 36
 
-        applicationId = "dev.meloda.shelt.web.admin.panel"
+        applicationId = packageName
         versionCode = 1
         versionName = "1.0.0"
     }
