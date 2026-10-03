@@ -130,7 +130,7 @@ compose.desktop {
     }
 }
 
-tasks.register<Exec>("packageAppImageFully") {
+tasks.register<Exec>("packageAppImage") {
     group = "distribution"
     description = "Build Linux AppImage"
 
