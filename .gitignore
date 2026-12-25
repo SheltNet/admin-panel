@@ -53,4 +53,5 @@ google-services.json
 
 # Android Profiling
 *.hprof
-/composeApp/src/androidMain/keystore/keystore.properties
+
+/androidApp/src/main/keystore/keystore.properties
