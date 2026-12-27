@@ -53,15 +53,50 @@ jobs:
         shell: powershell
         run: .\gradlew.bat --no-daemon :desktopApp:packageExePortable --stacktrace
 
-      - name: Upload artifacts
+      - name: Upload DEB
+        if: runner.os == 'Linux'
         uses: actions/upload-artifact@v6
         with:
-          name: desktop-${{ matrix.os }}-${{ gitea.sha }}
-          path: |
-            desktopApp/build/compose/binaries/main/**/*.AppImage
-            desktopApp/build/compose/binaries/main/**/*.tar.gz
-            desktopApp/build/compose/binaries/main/**/*.deb
-            desktopApp/build/compose/binaries/main/**/*.msi
-            desktopApp/build/compose/binaries/main/**/*.zip
-            desktopApp/build/compose/binaries/main/**/*.dmg
+          name: desktop-${{ matrix.os }}-deb-${{ github.sha }}
+          path: desktopApp/build/compose/binaries/main/deb/*.deb
+          if-no-files-found: error
+
+      - name: Upload AppImage
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v6
+        with:
+          name: desktop-${{ matrix.os }}-appimage-${{ github.sha }}
+          path: desktopApp/build/compose/binaries/main/appimage/*.AppImage
+          if-no-files-found: error
+
+      - name: Upload TAR.GZ
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v6
+        with:
+          name: desktop-${{ matrix.os }}-tar-${{ github.sha }}
+          path: desktopApp/build/compose/binaries/main/tarPortable/*.tar.gz
+          if-no-files-found: error
+
+      - name: Upload MSI
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v6
+        with:
+          name: desktop-${{ matrix.os }}-msi-${{ github.sha }}
+          path: desktopApp/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
+
+      - name: Upload Portable ZIP
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v6
+        with:
+          name: desktop-${{ matrix.os }}-portable-${{ github.sha }}
+          path: desktopApp/build/compose/binaries/main/exePortable/*.zip
+          if-no-files-found: error
+
+      - name: Upload DMG
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v6
+        with:
+          name: desktop-${{ matrix.os }}-dmg-${{ github.sha }}
+          path: desktopApp/build/compose/binaries/main/dmg/*.dmg
           if-no-files-found: error
