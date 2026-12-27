@@ -1,84 +1,125 @@
-# VPN Admin (Compose Multiplatform)
+# SheltNet Admin Panel
 
-Minimal admin panel skeleton using **Compose UI**.
+A cross-platform administration client for SheltNet, built with Kotlin and Compose Multiplatform.
 
-## Features (MVP)
+## Features
 
-- Navigation rail (Dashboard, Users, Nodes, Invites, Settings)
-- Compose Material3 layout
-- Ktor (wasm) client stub + JSON serialization
-- LocalStorage-based bearer token (Settings)
-- Build/run via Gradle
+- User, node and invite management
+- Node deployment and configuration
+- Configurable backend URL and API key
+- Light, dark and system themes
 
-## Prerequisites
+## Tech Stack
 
-- JDK 21+
-- Gradle 8.7+ (or use `./gradlew` if you add wrapper)
-- NodeJS (recommended) for faster dev server
+Kotlin Multiplatform, Compose Multiplatform, Material 3, Ktor, Koin, Coroutines, Kotlinx Serialization and KStore.
+
+## Project Structure
+
+| Module | Description |
+|---|---|
+| `shared` | Shared UI, application logic and networking |
+| `androidApp` | Android application |
+| `desktopApp` | Linux, Windows and macOS application |
+| `webApp` | WebAssembly and JavaScript application |
+
+## Requirements
+
+- JDK 21
+- Android SDK 37.1 for Android builds
+- Chromium for browser tests
+- Docker for container builds (optional)
+
+Gradle, Node.js and Yarn are managed by the project's build toolchain.
+
+## Getting Started
+
+Launch the application, open **Settings**, and configure the backend URL and API key.
+
+### Android
+
+```bash
+# Install debug
+./gradlew :androidApp:installDebug
+
+# Build APK and AAB
+./gradlew :androidApp:assembleRelease :androidApp:bundleRelease
+```
 
 ### Desktop
 
-Run the desktop application:
-
 ```bash
-./gradlew :composeApp:run[network](composeApp/src/wasmJsMain/kotlin/dev/meloda/shelt/web/admin/panel/network)
-```
+# Run
+./gradlew :desktopApp:run
 
-Run the desktop application with hot reload
+# Build native installer (DEB, MSI or DMG)
+./gradlew :desktopApp:packageDistributionForCurrentOS
 
-```bash
-./gradlew :composeApp:hotRunJvm
-```
+# Linux AppImage
+./gradlew :desktopApp:packageAppImage
 
-Run desktop UI tests:
-
-```bash
-./gradlew :composeApp:jvmTest
+# Windows portable ZIP
+./gradlew :desktopApp:packageExePortable
 ```
 
 ### Web
 
-Run dev wasm
-
 ```bash
-./gradlew composeApp:wasmJsBrowserDevelopmentRun
+# Development
+./gradlew :webApp:wasmJsBrowserDevelopmentRun
+./gradlew :webApp:jsBrowserDevelopmentRun
+
+# Production
+./gradlew :webApp:wasmJsBrowserDistribution
+./gradlew :webApp:jsBrowserDistribution
+./gradlew :webApp:composeCompatibilityBrowserDistribution
 ```
 
-Run dev js
+The compatibility distribution includes WebAssembly and a JavaScript fallback.
+
+## Docker
 
 ```bash
-./gradlew composeApp:jsBrowserDevelopmentRun
+docker build -f Dockerfile-Wasm -t shelt-admin-panel .
+docker run --rm -p 8080:80 shelt-admin-panel
 ```
 
-Run wasm tests
+Open [localhost:8080](http://localhost:8080).
+
+## Tests
 
 ```bash
-./gradlew :composeApp:wasmJsBrowserTest
+./gradlew :shared:jvmTest
+./gradlew :shared:jsBrowserTest
+./gradlew :shared:wasmJsBrowserTest
 ```
 
-Run js tests
+## Android Signing
 
-```bash
-./gradlew :composeApp:jsBrowserTest
+Both debug and release builds use the release keystore when available. Otherwise, they fall back to the default Android debug keystore.
+
+Optional local signing configuration:
+
+```text
+~/.android/keystores/shelt-admin-panel/
+├── keystore.p12
+└── keystore.properties
 ```
 
-It will start a dev server and open the app.  
-For production build:
+`keystore.properties`:
 
-Run wasm production
-
-```bash
-./gradlew :composeApp:wasmJsBrowserDistribution
+```properties
+storePassword=<password>
 ```
 
-Run js production
+The keystore uses PKCS12, alias `release`, and matching store and key passwords.
 
-```bash
-./gradlew :composeApp:jsBrowserDistribution
-```
+## CI/CD
 
-Run compatibility production
+Build workflows for Android, desktop and web are available in `.gitea/workflows/` and `.github/workflows/`.
 
-```bash
-./gradlew :composeApp:composeCompatibilityBrowserDistribution
-```
+Android release signing requires the following CI secrets:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+
+Signing keys and credentials must never be committed to the repository.

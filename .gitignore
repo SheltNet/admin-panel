@@ -45,7 +45,6 @@ render.experimental.xml
 
 # Keystore files
 *.jks
-*yarn.lock
 *.keystore
 
 # Google Services (e.g. APIs or Firebase)
@@ -54,4 +53,7 @@ google-services.json
 # Android Profiling
 *.hprof
 
-/androidApp/src/main/keystore/keystore.properties
+**/*.p12
+**/*.pfx
+**/keystore.properties
+**/credentials.txt

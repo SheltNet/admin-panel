@@ -35,15 +35,33 @@ jobs:
         if: runner.os != 'Windows'
         run: chmod +x ./gradlew
 
-      - name: Build desktop distributables
-        run: ./gradlew packageDistributionForCurrentOS --stacktrace
+      - name: (Unix) Build desktop distributables
+        if: matrix.os != 'windows-latest'
+        run: ./gradlew --no-daemon :desktopApp:packageDistributionForCurrentOS --stacktrace
+
+      - name: (Windows) Build desktop distributables
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\gradlew.bat --no-daemon :desktopApp:packageDistributionForCurrentOS --stacktrace
+
+      - name: Build Linux portable distributions
+        if: runner.os == 'Linux'
+        run: ./gradlew --no-daemon :desktopApp:packageAppImage :desktopApp:packageTarGzPortable --stacktrace
+
+      - name: Build Windows portable ZIP
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\gradlew.bat --no-daemon :desktopApp:packageExePortable --stacktrace
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v6
+        uses: christopherhx/gitea-upload-artifact@v4
         with:
-          name: desktop-${{ matrix.os }}-${{ github.sha }}
+          name: desktop-${{ matrix.os }}-${{ gitea.sha }}
           path: |
-            composeApp/build/compose/binaries/**/**/*.deb
-            composeApp/build/compose/binaries/**/**/*.msi
-            composeApp/build/compose/binaries/**/**/*.dmg
-          if-no-files-found: ignore
+            desktopApp/build/compose/binaries/main/**/*.AppImage
+            desktopApp/build/compose/binaries/main/**/*.tar.gz
+            desktopApp/build/compose/binaries/main/**/*.deb
+            desktopApp/build/compose/binaries/main/**/*.msi
+            desktopApp/build/compose/binaries/main/**/*.zip
+            desktopApp/build/compose/binaries/main/**/*.dmg
+          if-no-files-found: error
