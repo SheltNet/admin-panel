@@ -187,7 +187,7 @@ class Api(
             install(HttpTimeout)
             defaultRequest {
                 baseUrl?.let { url(it) }
-                token?.takeIf { it.isNotBlank() }?.let { header("X-API-KEY", it) }
+                token?.takeIf { it.isNotBlank() }?.let { bearerAuth(it) }
             }
         }
     }
