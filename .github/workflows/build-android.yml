@@ -45,13 +45,34 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE"
           unset ANDROID_KEYSTORE_BASE64
 
-          ./gradlew --no-daemon :androidApp:assembleRelease :androidApp:bundleRelease
+          ./gradlew --no-daemon \
+            :androidApp:assembleDebug :androidApp:assembleRelease \
+            :androidApp:bundleDebug :androidApp:bundleRelease
 
-      - name: Upload artifacts
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v6
         with:
-          name: android-${{ github.sha }}
-          path: |
-            androidApp/build/outputs/apk/release/*.apk
-            androidApp/build/outputs/bundle/release/*.aab
-          if-no-files-found: warn
+          name: android-debug-apk-${{ github.sha }}
+          path: androidApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-release-apk-${{ github.sha }}
+          path: androidApp/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload Debug AAB
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-debug-aab-${{ github.sha }}
+          path: androidApp/build/outputs/bundle/debug/*.aab
+          if-no-files-found: error
+
+      - name: Upload Release AAB
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-release-aab-${{ github.sha }}
+          path: androidApp/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

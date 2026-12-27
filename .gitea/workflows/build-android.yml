@@ -42,13 +42,34 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE"
           unset ANDROID_KEYSTORE_BASE64
 
-          ./gradlew --no-daemon :androidApp:assembleRelease :androidApp:bundleRelease
+          ./gradlew --no-daemon \
+            :androidApp:assembleDebug :androidApp:assembleRelease \
+            :androidApp:bundleDebug :androidApp:bundleRelease
 
-      - name: Upload artifacts
+      - name: Upload Debug APK
         uses: christopherhx/gitea-upload-artifact@v4
         with:
-          name: android-${{ gitea.sha }}
-          path: |
-            androidApp/build/outputs/apk/release/*.apk
-            androidApp/build/outputs/bundle/release/*.aab
+          name: android-debug-apk-${{ gitea.sha }}
+          path: androidApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload Release APK
+        uses: christopherhx/gitea-upload-artifact@v4
+        with:
+          name: android-release-apk-${{ gitea.sha }}
+          path: androidApp/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload Debug AAB
+        uses: christopherhx/gitea-upload-artifact@v4
+        with:
+          name: android-debug-aab-${{ gitea.sha }}
+          path: androidApp/build/outputs/bundle/debug/*.aab
+          if-no-files-found: error
+
+      - name: Upload Release AAB
+        uses: christopherhx/gitea-upload-artifact@v4
+        with:
+          name: android-release-aab-${{ gitea.sha }}
+          path: androidApp/build/outputs/bundle/release/*.aab
           if-no-files-found: error
