@@ -54,7 +54,7 @@ jobs:
         run: .\gradlew.bat --no-daemon :desktopApp:packageExePortable --stacktrace
 
       - name: Upload artifacts
-        uses: christopherhx/gitea-upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: desktop-${{ matrix.os }}-${{ gitea.sha }}
           path: |
