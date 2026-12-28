@@ -78,12 +78,31 @@ The compatibility distribution includes WebAssembly and a JavaScript fallback.
 
 ## Docker
 
+Start using the prebuilt container image:
+
 ```bash
-docker build -f Dockerfile-Wasm -t shelt-admin-panel .
-docker run --rm -p 8080:80 shelt-admin-panel
+docker compose pull
+docker compose up -d --no-build
 ```
 
-Open [localhost:8080](http://localhost:8080).
+Alternatively, build the image from source:
+
+```bash
+docker compose up -d --build
+```
+
+Open [localhost:8080](http://localhost:8080) and configure the backend connection in **Settings**.
+
+Optional environment variables:
+
+| Variable | Default |
+|---|---|
+| `ADMIN_PANEL_IMAGE` | `gitea.mlgt.ru/sheltnet/admin-panel:latest` |
+| `ADMIN_PANEL_PORT` | `8080` |
+
+The image reference can point to any compatible container registry or a local image. The container serves the WebAssembly application with a JavaScript fallback using Nginx.
+
+Stop the container with `docker compose down`.
 
 ## Tests
 
@@ -116,6 +135,8 @@ The keystore uses PKCS12, alias `release`, and matching store and key passwords.
 ## CI/CD
 
 Build workflows for Android, desktop and web are available in `.gitea/workflows/` and `.github/workflows/`.
+
+Android, Linux, Windows, Web and Docker builds have been verified. macOS builds and GitHub Actions validation are pending.
 
 Android release signing requires the following CI secrets:
 
